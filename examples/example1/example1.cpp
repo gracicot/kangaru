@@ -50,7 +50,6 @@ struct ScreenService : kgr::service<Screen, kgr::dependency<SceneService, Camera
 
 
 auto main() -> int {
-	using namespace kangaru::compatibility_v4;
 	kgr::container container;
 	
 	// We create two cameras.

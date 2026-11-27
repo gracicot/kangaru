@@ -2,6 +2,8 @@
 #include <kangaru/kangaru.hpp>
 #include <kangaru/compatibility_v4.hpp>
 
+#include "v4_test_helper.hpp"
+
 namespace basic_mapping {
 	struct Service {};
 	struct Definition : kgr::service<Service> {};
@@ -209,7 +211,7 @@ namespace indirect_map_strict {
 	auto service_map(service3, kgr::map_t<map4>) -> indirect_map;
 	
 	TEST_CASE("The indirect map is strict to the mapped type", "[service_map]") {
-		static_assert(not kgr::detail::service_map_impl::mapped_named<service2, map1>);
+		REQUIRE_FALSE((kgr::detail::is_complete_map<kgr::map<map1>, service2>::value));
 		
 		static_assert(std::same_as<kgr::mapped_service_t<service2, kgr::map<map3>>, kgr::single_service<service2>>);
 		static_assert(std::same_as<kgr::mapped_service_t<service2 const&, kgr::map<map3>>, kgr::single_service<service2>>);

@@ -59,7 +59,7 @@ namespace kangaru::v4_compat::kgr {
 
 namespace kangaru::v4_compat::detail {
 	template<typename T>
-	concept v4_source = not std::is_polymorphic_v<T> and requires(T source) {
+	concept v4_source = object<T> and not std::is_polymorphic_v<T> and requires(T source) {
 		{ source.forward() } -> different_from<void>;
 	};
 	
@@ -820,7 +820,7 @@ namespace kangaru::v4_compat::detail {
 	template<typename T>
 	using source_wrapper_for = detail::conditional_t<
 		std::derived_from<T, kgr::single>,
-		detail::polymorphic_v4_source<T>,
+		kgr::service_type<T>,
 		detail::v4_source_wrapper<T>
 	>;
 	
@@ -829,7 +829,11 @@ namespace kangaru::v4_compat::detail {
 		source_wrapper_for<Service> service;
 		
 		constexpr auto forward() -> kgr::service_type<Service> {
-			return kangaru::provide<kgr::service_type<Service>>(service);
+			if constexpr (std::derived_from<Service, kgr::single>) {
+				return static_cast<kgr::service_type<Service>>(service);
+			} else {
+				return kangaru::provide<kgr::service_type<Service>>(service);
+			}
 		}
 	};
 	
@@ -898,6 +902,46 @@ namespace kangaru::v4_compat::detail {
 		template<kangaru::source S, injectable P>
 		friend auto attribute(second_step_init<with_polymorphic_v4_cast<S, P>>)
 			-> call_second_step_from_attribute_on_wrapped_source;
+	};
+	
+	template<typename T>
+	struct construct_injected_type {};
+	
+	template<v4_source Service>
+	struct construct_injected_type<construct_injected<Service>> {
+		using type = Service;
+	};
+	
+	template<v4_source Service>
+	using construct_injected_type_t = typename construct_injected_type<Service>::type;
+	
+	template<source Source>
+	struct with_v4_injection {
+		Source source;
+		
+		template<injectable T, forwarded<with_v4_injection> Self>
+			requires(std::derived_from<construct_injected_type_t<T>, kgr::single> and wrapping_source_of<Self, polymorphic_v4_source<construct_injected_type_t<T>>>)
+		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
+			return T(
+				kangaru::provide<kgr::service_type<construct_injected_type_t<T>>>(
+					kangaru::provide<polymorphic_v4_source<construct_injected_type_t<T>>>(KANGARU5_FWD(source).source)
+				)
+			);
+		}
+		
+		template<injectable T, forwarded<with_v4_injection> Self>
+			requires(not std::derived_from<construct_injected_type_t<T>, kgr::single> and wrapping_source_of<Self, detail::v4_source_wrapper<construct_injected_type_t<T>>>)
+		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
+			return T(
+				kangaru::provide<detail::v4_source_wrapper<construct_injected_type_t<T>>>(KANGARU5_FWD(source).source)
+			);
+		}
+		
+		template<injectable T, forwarded<with_v4_injection> Self>
+			requires(not requires{ typename construct_injected_type_t<T>; } and wrapping_source_of<Self, T>)
+		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
+			return kangaru::provide<T>(KANGARU5_FWD(source).source);
+		}
 	};
 }
 
@@ -1168,6 +1212,10 @@ namespace kangaru::v4_compat::kgr {
 	};
 }
 
+namespace kangaru::v4_compat::kgr {
+	struct container;
+}
+
 namespace kangaru::v4_compat::detail {
 	struct cached_source {
 	private:
@@ -1198,9 +1246,9 @@ namespace kangaru::v4_compat::detail {
 		}
 	};
 	
-	struct get_recursing_source {
-		constexpr auto operator()(forwarded_source auto&& source) const  {
-			return KANGARU5_FWD(source).source.source.source.source.source.alternative;
+	struct get_container_from_source {
+		constexpr auto operator()(forwarded_source auto&& source) const -> kgr::container& {
+			return kangaru::provide<kgr::container&>(KANGARU5_FWD(source).source.source.source.source.source.alternative);
 		}
 	};
 	
@@ -1225,11 +1273,11 @@ namespace kangaru::v4_compat::detail {
 		}
 	};
 	
-	inline constexpr auto container_base() {
+	inline constexpr auto v4_container_base() {
 		return make_container_base(allow_assume_cached, throw_if_service_not_found{}, none_source{}).source;
 	}
 	
-	using container_base_t = decltype(container_base());
+	using v4_container_base_t = decltype(v4_container_base());
 	
 	template<typename T>
 	struct overrides_types {
@@ -1399,15 +1447,17 @@ namespace kangaru::v4_compat::detail {
 		
 		return with_recursion{
 			with_alternative{
-				KANGARU5_NO_ADL(make_source_with_passthrough<5>)(
-					cache_with_two_step_init{
-						rebound_state,
-						call_second_step_with_transformed_source{
-							second_step_from_attribute{},
-							detail::get_recursing_source{},
+				with_v4_injection{
+					KANGARU5_NO_ADL(make_source_with_passthrough<5>)(
+						cache_with_two_step_init{
+							rebound_state,
+							call_second_step_with_transformed_source{
+								second_step_from_attribute{},
+								detail::get_container_from_source{},
+							}
 						}
-					}
-				),
+					),
+				},
 				composed_source{
 					external_reference_source{container},
 					KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(state).source.source.source.source)
@@ -1436,7 +1486,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 							KANGARU5_NO_ADL(make_source_with_source_wrapping)(
 								KANGARU5_NO_ADL(make_source_with_source_wrapping)(
 									KANGARU5_NO_ADL(make_source_with_construction)(
-										KANGARU5_NO_ADL(seal_source)(detail::container_base()),
+										KANGARU5_NO_ADL(seal_source)(detail::v4_container_base()),
 										KANGARU5_NO_ADL(make_construction_with_two_step_init_if<detail::predicate_not_single_has_autocall>)(
 											detail::container_construction{},
 											second_step_from_attribute{}
@@ -1458,7 +1508,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 					with_source_wrapping<
 						with_source_wrapping<
 							with_construction<
-								sealed_source<detail::container_base_t>,
+								sealed_source<detail::v4_container_base_t>,
 								construction_with_two_step_init_if<
 									detail::container_construction,
 									second_step_from_attribute,
@@ -1615,7 +1665,8 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 			);
 			
 			cache.insert_or_assign(id, *ptr);
-			second_step_from_attribute{}.template operator()<contained_type>(*ptr, detail::container_source(*this, state));
+			static_assert(callable_template_1t<second_step_from_attribute, contained_type, contained_type&, container&>);
+			second_step_from_attribute{}.template operator()<contained_type>(*ptr, *this);
 		}
 		
 		/*
@@ -1708,6 +1759,16 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 }
 
 namespace kangaru::v4_compat::detail {
+	template<typename Type>
+	concept v4_container_service_like =
+		    v4_source<Type>
+		and (
+			std::same_as<kgr::container_service, Type>
+			or detail::is_specialisation_of_v<kgr::filtered_fork_service, Type>
+		);
+}
+
+namespace kangaru::v4_compat::detail {
 	template<typename Service, typename... Args>
 	concept valid_service = v4_source<Service> and requires(kgr::container& container, Args&&... args) {
 		{ container.service<Service>(KANGARU5_FWD(args)...) } -> std::same_as<kgr::service_type<Service>>;
@@ -1735,6 +1796,40 @@ namespace kangaru::v4_compat::detail {
 	using container_invoke_result_t = decltype(
 		std::declval<kgr::container&>().invoke(std::declval<Function>(), std::declval<Args>()...)
 	);
+	
+	template<map_list Map>
+	struct container_with_mapped_provide {
+		explicit container_with_mapped_provide(kgr::container& container) : c{std::addressof(container)} {}
+		
+		template<injectable T, forwarded<container_with_mapped_provide> Self>
+			requires(
+				requires(Self&& source) {
+					{ source.c->template service<kgr::mapped_service_t<T, Map>>() } -> std::same_as<T>;
+				}
+			)
+		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
+			return source.c->template service<kgr::mapped_service_t<T, Map>>();
+		}
+		
+	private:
+		kgr::container* c;
+	};
+	
+	template<typename T>
+	using unwrap_pointer_t = std::decay_t<decltype(*std::declval<T>())>;
+	
+	template<map_list Map>
+	constexpr auto container_as_source_mapped_service(kgr::container& container) {
+		return container_with_mapped_provide<Map>{container};
+	}
+	
+	template<map_list Map = kgr::map<>, forwarded_source Source>
+	constexpr auto container_as_source_mapped_service(Source&& source) {
+		return KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source));
+	}
+	
+	template<map_list Map, typename Container>
+	using container_as_source_mapped_service_result_t = decltype(KANGARU5_NO_ADL(container_as_source_mapped_service<Map>)(std::declval<Container>()));
 }
 
 namespace kangaru::v4_compat::detail {
@@ -1753,54 +1848,59 @@ namespace kangaru::v4_compat::detail {
 		}
 	};
 	
-	template<typename Service, typename Function>
+	template<typename Source, typename Service, typename Function>
 	concept autocall_function_invocable =
 		    v4_source<Service>
+		and forwarded_source<Source>
 		and not pointer_to_data_member<typename Function::value_type>
-		and requires(kgr::container& container, service_call_function<Service, Function> function) {
-			{ container.invoke<typename Service::map>(function) };
-		};
+		and callable<
+			detail::call_result_t<make_v4_source_injector_function, container_as_source_mapped_service_result_t<typename Service::map, Source&&>>,
+			service_call_function<Service, Function>
+		>;
 	
-	template<typename Service, typename Function, typename... Services>
+	template<typename Source, typename Service, typename Function, typename... Services>
 	concept autocall_invoke_invocable =
 		    v4_source<Service>
+		and forwarded_source<Source>
+		and std::same_as<kgr::container&, Source>
 		and not pointer_to_data_member<typename Function::value_type>
 		and (... and v4_source<Services>)
 		and requires(kgr::container& container, service_call_function<Service, Function> function) {
 			{ container.invoke<Services...>(function) };
 		};
 	
-	template<typename Service, typename Function>
-	inline constexpr auto autocall_entry_callable = autocall_function_invocable<Service, Function>;
+	template<typename Source, typename Service, typename Function>
+	inline constexpr auto autocall_entry_callable = autocall_function_invocable<Source, Service, Function>;
 	
-	template<typename Service, typename Function, typename... Services>
-	inline constexpr auto autocall_entry_callable<Service, kgr::invoke<Function, Services...>> =
-		autocall_invoke_invocable<Service, Function, Services...>;
+	template<typename Source, typename Service, typename Function, typename... Services>
+	inline constexpr auto autocall_entry_callable<Source, Service, kgr::invoke<Function, Services...>> =
+		autocall_invoke_invocable<Source, Service, Function, Services...>;
 	
-	template<typename Service, typename Functions>
+	template<typename Source, typename Service, typename Functions>
 	inline constexpr auto autocall_entries_callable = false;
 	
-	template<typename Service, typename... Functions>
-	inline constexpr auto autocall_entries_callable<Service, std::tuple<Functions...>> =
-		(... and autocall_entry_callable<Service, Functions>);
+	template<typename Source, typename Service, typename... Functions>
+	inline constexpr auto autocall_entries_callable<Source, Service, std::tuple<Functions...>> =
+		(... and autocall_entry_callable<Source, Service, Functions>);
 	
 	struct autocall_second_step {
 		template<injectable T, forwarded_source Source, v4_source Service = decltype(std::declval<T>().v4_service())>
 			requires(
 				    service_with_second_step<Service>
-				and autocall_entries_callable<Service, typename Service::autocall_functions>
+				and autocall_entries_callable<Source, Service, typename Service::autocall_functions>
 			)
 		constexpr auto operator()(v4_source_wrapper<Service>& object, Source&& source) const -> void {
-			auto& container = kangaru::provide<kgr::container&>(KANGARU5_FWD(source));
 			std::apply([&](auto... functions) {
-				(autocall_one(functions, container, object.v4_service()), ...);
+				(autocall_one(functions, KANGARU5_FWD(source), object.v4_service()), ...);
 			}, typename Service::autocall_functions{});
 		}
 		
 	private:
-		template<v4_source Service, typename F>
-		static constexpr auto autocall_one(F, kgr::container& container, Service& service) -> void {
-			container.invoke<typename Service::map>(service_call_function<Service, F>{service});
+		template<forwarded_source Source, v4_source Service, typename F>
+		static constexpr auto autocall_one(F, Source&& source, Service& service) -> void {
+			KANGARU5_NO_ADL(make_v4_source_injector)(KANGARU5_NO_ADL(container_as_source_mapped_service<typename Service::map>)(KANGARU5_FWD(source)))(
+				service_call_function<Service, F>{service}
+			);
 		}
 		
 		template<v4_source Service, typename F, v4_source... Services>
@@ -1825,45 +1925,29 @@ namespace kangaru::v4_compat::detail {
 	
 	template<map_list Map = kgr::map<>, std::size_t max_dependencies = 8>
 	using autowire_tag = detail::autowire_map<kgr::service, std::decay_t, Map, max_dependencies>;
-	
-	template<map_list Map>
-	struct container_with_mapped_provide {
-		kgr::container* c;
-		
-		template<injectable T, forwarded<container_with_mapped_provide> Self>
-			requires(
-				requires(Self&& source) {
-					{ source.c->template service<kgr::mapped_service_t<T, Map>>() } -> std::same_as<T>;
-				}
-			)
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
-			return source.c->template service<kgr::mapped_service_t<T, Map>>();
-		}
-	};
-	
-	template<typename T>
-	using unwrap_pointer_t = std::decay_t<decltype(*std::declval<T>())>;
 }
 
 namespace kangaru::v4_compat::kgr {
 	template<in_place_constructible Type, detail::map_list Map, std::size_t max_dependencies>
 	struct service<Type, detail::autowire_tag<Map, max_dependencies>> : generic_service<Type> {
-		template<typename... Args>
+		template<forwarded_source Source, typename... Args>
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
 						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
-						detail::container_with_mapped_provide<Map>
+						detail::container_as_source_mapped_service_result_t<Map, Source>
 					>,
 					Args&&...
 				>
 			)
-		constexpr service(in_place_t, container& container, Args&&... args) :
+		constexpr service(in_place_t, Source&& source, Args&&... args) :
 			generic_service<Type>{in_place,
 				in_place_construct{[&] {
 					return detail::inject_constructor_with_additional_args<Type>(
-						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(detail::container_with_mapped_provide<Map>{&container}),
+						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+							detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+						),
 						KANGARU5_FWD(args)...
 					);
 				}}
@@ -1871,22 +1955,24 @@ namespace kangaru::v4_compat::kgr {
 		
 		service() = default;
 		
-		template<typename... Args>
+		template<forwarded_source Source, typename... Args>
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
 						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
-						detail::container_with_mapped_provide<Map>
+						detail::container_as_source_mapped_service_result_t<Map, Source>
 					>,
 					Args&&...
 				>
 			)
-		constexpr void emplace(container& container, Args&&... args) {
+		constexpr void emplace(Source&& source, Args&&... args) {
 			generic_service<Type>::emplace(
 				in_place_construct{[&]() {
 					return detail::inject_constructor_with_additional_args<Type>(
-						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(detail::container_with_mapped_provide<Map>{&container}),
+						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+							detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+						),
 						KANGARU5_FWD(args)...
 					);
 				}}
@@ -1902,6 +1988,12 @@ namespace kangaru::v4_compat::kgr {
 			return inject(container_service.forward(), KANGARU5_FWD(args)...);
 		}
 		
+		template<forwarded_source Source, typename... Args>
+			requires(not deducer<std::remove_cvref_t<Source>>)
+		static constexpr auto construct(Source&& source, Args&&... args) {
+			return inject(KANGARU5_FWD(source), KANGARU5_FWD(args)...);
+		}
+		
 		template<typename T, typename... Args>
 		constexpr auto call(T method, Args&&... args) -> std::invoke_result_t<T, Type&, Args&&...> {
 			return std::invoke(method, this->instance(), KANGARU5_FWD(args)...);
@@ -1910,22 +2002,24 @@ namespace kangaru::v4_compat::kgr {
 	
 	template<typename Type, detail::map_list Map, std::size_t max_dependencies>
 	struct single_service<Type, detail::autowire_tag<Map, max_dependencies>> : generic_service<Type>, single {
-		template<typename... Args>
+		template<forwarded_source Source, typename... Args>
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
 						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
-						detail::container_with_mapped_provide<Map>
+						detail::container_as_source_mapped_service_result_t<Map, Source&&>
 					>,
 					Args&&...
 				>
 			)
-		constexpr single_service(in_place_t, container& container, Args&&... args) :
+		constexpr single_service(in_place_t, Source&& source, Args&&... args) :
 			generic_service<Type>{in_place,
 				in_place_construct{[&] {
 					return detail::inject_constructor_with_additional_args<Type>(
-						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(detail::container_with_mapped_provide<Map>{&container}),
+						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+							detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+						),
 						KANGARU5_FWD(args)...
 					);
 				}}
@@ -1933,22 +2027,24 @@ namespace kangaru::v4_compat::kgr {
 		
 		single_service() = default;
 		
-		template<typename... Args>
+		template<forwarded_source Source, typename... Args>
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
 						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
-						detail::container_with_mapped_provide<Map>
+						detail::container_as_source_mapped_service_result_t<Map, Source&&>
 					>,
 					Args&&...
 				>
 			)
-		constexpr void emplace(container& container, Args&&... args) {
+		constexpr void emplace(Source&& source, Args&&... args) {
 			generic_service<Type>::emplace(
 				in_place_construct{[&] {
 					return detail::inject_constructor_with_additional_args<Type>(
-						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(detail::container_with_mapped_provide<Map>{&container}),
+						detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+							detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+						),
 						KANGARU5_FWD(args)...
 					);
 				}}
@@ -1964,6 +2060,12 @@ namespace kangaru::v4_compat::kgr {
 			return inject(container_service.forward(), KANGARU5_FWD(args)...);
 		}
 		
+		template<forwarded_source Source, typename... Args>
+			requires(not deducer<std::remove_cvref_t<Source>>)
+		static constexpr auto construct(Source&& source, Args&&... args) {
+			return inject(KANGARU5_FWD(source), KANGARU5_FWD(args)...);
+		}
+		
 		template<typename T, typename... Args>
 		constexpr auto call(T method, Args&&... args) -> std::invoke_result_t<T, Type&, Args&&...> {
 			return std::invoke(method, this->instance(), KANGARU5_FWD(args)...);
@@ -1972,30 +2074,72 @@ namespace kangaru::v4_compat::kgr {
 	
 	template<typename Type, detail::map_list Map, std::size_t max_dependencies>
 	struct unique_service<Type, detail::autowire_tag<Map, max_dependencies>> : generic_service<std::unique_ptr<Type>> {
-		unique_service() = default;
-		
-		template<typename... Args>
+		template<forwarded_source Source, typename... Args>
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
 						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
-						detail::container_with_mapped_provide<Map>
+						detail::container_as_source_mapped_service_result_t<Map, Source&&>
 					>,
 					Args&&...
 				>
 			)
-		static auto construct(inject_t<container_service> container_service, Args&&... args)
-			-> inject_result<std::unique_ptr<Type>>
-		{
-			auto& container = container_service.forward();
-			return KANGARU5_NO_ADL(make_basic_spread_injector<basic_deducer, max_dependencies>)(detail::container_with_mapped_provide<Map>{&container})(
-				[&](deducer auto... deduce) requires(constructor_callable<Type, decltype(deduce)..., Args&&...>) {
-					return KANGARU5_NO_ADL(inject)(
-						std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(deduce..., KANGARU5_FWD(args)...))
-					);
-				}
+		constexpr unique_service(in_place_t, Source&& source, Args&&... args) :
+			generic_service<std::unique_ptr<Type>>{in_place,
+				std::make_unique<Type>(
+					in_place_construct{
+						[&] {
+							return detail::inject_constructor_with_additional_args<Type>(
+								detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+									detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+								),
+								KANGARU5_FWD(args)...
+							);
+						}
+					}
+				)
+			} {}
+		
+		unique_service() = default;
+		
+		template<forwarded_source Source, typename... Args>
+			requires(
+				detail::inject_constructor_with_additional_args_callable<
+					Type,
+					detail::call_result_t<
+						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
+						detail::container_as_source_mapped_service_result_t<Map, Source&&>
+					>,
+					Args&&...
+				>
+			)
+		constexpr void emplace(Source&& source, Args&&... args) {
+			generic_service<std::unique_ptr<Type>>::emplace(
+				std::make_unique<Type>(
+					in_place_construct{
+						[&] {
+							return detail::inject_constructor_with_additional_args<Type>(
+								detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+									detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+								),
+								KANGARU5_FWD(args)...
+							);
+						}
+					}
+				)
 			);
+		}
+		
+		template<typename... Args>
+		static constexpr auto construct(inject_t<container_service> container_service, Args&&... args) {
+			return inject(container_service.forward(), KANGARU5_FWD(args)...);
+		}
+		
+		template<forwarded_source Source, typename... Args>
+			requires(not deducer<std::remove_cvref_t<Source>>)
+		static constexpr auto construct(Source&& source, Args&&... args) {
+			return inject(KANGARU5_FWD(source), KANGARU5_FWD(args)...);
 		}
 		
 		constexpr auto forward() -> std::unique_ptr<Type> {
@@ -2010,29 +2154,74 @@ namespace kangaru::v4_compat::kgr {
 	
 	template<typename Type, detail::map_list Map, std::size_t max_dependencies>
 	struct shared_service<Type, detail::autowire_tag<Map, max_dependencies>> : generic_service<std::shared_ptr<Type>> {
-		shared_service() = default;
-		
-		template<typename... Args>
+		template<forwarded_source Source, typename... Args>
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
 						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
-						detail::container_with_mapped_provide<Map>
+						detail::container_as_source_mapped_service_result_t<Map, Source&&>
 					>,
 					Args&&...
 				>
 			)
-		static auto construct(inject_t<container_service> container_service, Args&&... args) {
-			auto& container = container_service.forward();
-			return KANGARU5_NO_ADL(make_basic_spread_injector<basic_deducer, max_dependencies>)(detail::container_with_mapped_provide<Map>{&container})(
-				[&](deducer auto... deduce) requires(constructor_callable<Type, decltype(deduce)..., Args&&...>) {
-					return KANGARU5_NO_ADL(inject)(
-						std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(deduce..., KANGARU5_FWD(args)...))
-					);
-				}
+		constexpr shared_service(in_place_t, Source&& source, Args&&... args) :
+			generic_service<std::shared_ptr<Type>>{in_place,
+				std::make_shared<Type>(
+					in_place_construct{
+						[&] {
+							return detail::inject_constructor_with_additional_args<Type>(
+								detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+									detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+								),
+								KANGARU5_FWD(args)...
+							);
+						}
+					}
+				)
+			} {}
+		
+		shared_service() = default;
+		
+		template<forwarded_source Source, typename... Args>
+			requires(
+				detail::inject_constructor_with_additional_args_callable<
+					Type,
+					detail::call_result_t<
+						detail::make_basic_autowire_injector_function<basic_deducer, Map, max_dependencies>,
+						detail::container_as_source_mapped_service_result_t<Map, Source&&>
+					>,
+					Args&&...
+				>
+			)
+		constexpr void emplace(Source&& source, Args&&... args) {
+			generic_service<std::shared_ptr<Type>>::emplace(
+				std::make_shared<Type>(
+					in_place_construct{
+						[&] {
+							return detail::inject_constructor_with_additional_args<Type>(
+								detail::make_basic_autowire_injector<basic_deducer, Map, max_dependencies>(
+									detail::container_as_source_mapped_service<Map>(KANGARU5_FWD(source))
+								),
+								KANGARU5_FWD(args)...
+							);
+						}
+					}
+				)
 			);
 		}
+		
+		template<typename... Args>
+		static constexpr auto construct(inject_t<container_service> container_service, Args&&... args) {
+			return inject(container_service.forward(), KANGARU5_FWD(args)...);
+		}
+		
+		template<forwarded_source Source, typename... Args>
+			requires(not deducer<std::remove_cvref_t<Source>>)
+		static constexpr auto construct(Source&& source, Args&&... args) {
+			return inject(KANGARU5_FWD(source), KANGARU5_FWD(args)...);
+		}
+
 		
 		auto forward() -> std::shared_ptr<Type> {
 			return this->instance();
@@ -2245,7 +2434,7 @@ namespace kangaru::v4_compat::kgr {
 }
 
 KANGARU5_EXPORT namespace kangaru::v4_compat {
-	template<template<typename> typename Mapping, detail::map_list Map = kgr::map<>>
+	template<template<typename> typename Mapping, v4_compat::detail::map_list Map = kgr::map<>>
 	struct container_mapping_with_v4_service_map {
 	private:
 		template<injectable T>
@@ -2253,11 +2442,11 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		
 		template<injectable T>
 			requires(
-				requires{ typename kgr::mapped_service_t<T, Map>; }
+				    requires{ typename kgr::mapped_service_t<T, Map>; }
 				and std::same_as<T, kgr::service_type<kgr::mapped_service_t<T, Map>>>
 			)
 		struct mapping<T> {
-			using type = kgr::mapped_service_t<T, Map>;
+			using type = v4_compat::detail::v4_source_wrapper<kgr::mapped_service_t<T, Map>>;
 		};
 		
 		template<injectable T>
@@ -2273,6 +2462,289 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		template<injectable T>
 		using source_for = typename mapping<T>::type;
 	};
+	
+	template<detail::map_list Map = kgr::map<>>
+	struct mapped_service_construction {
+		template<injectable Type, forwarded_source Source>
+			requires(
+				    not detail::v4_container_service_like<kgr::mapped_service_t<Type, Map>>
+				and requires{ typename kgr::mapped_service_t<Type, Map>; }
+				and std::same_as<Type, kgr::service_type<kgr::mapped_service_t<Type, Map>>>
+				and not std::derived_from<kgr::mapped_service_t<Type, Map>, kgr::single>
+				and callable<
+					detail::call_result_t<detail::make_v4_source_injector_function, Source&&>,
+					constructor_function<
+						detail::v4_source_wrapper<kgr::mapped_service_t<Type, Map>>
+					>
+				>
+			)
+		constexpr auto operator()(Source&& source) const -> Type {
+			return kangaru::provide<Type>(detail::make_v4_source_injector(KANGARU5_FWD(source))(
+				constructor_function<
+					detail::v4_source_wrapper<kgr::mapped_service_t<Type, Map>>
+				>{}
+			));
+		}
+		
+		template<injectable Type, forwarded_source Source>
+			requires(
+				    not detail::v4_container_service_like<kgr::mapped_service_t<Type, Map>>
+				and requires{ typename kgr::mapped_service_t<Type, Map>; }
+				and std::same_as<Type, kgr::service_type<kgr::mapped_service_t<Type, Map>>>
+				and not std::derived_from<kgr::mapped_service_t<Type, Map>, kgr::single>
+				and not callable<
+					detail::call_result_t<detail::make_v4_source_injector_function, Source&&>,
+					constructor_function<
+						detail::v4_source_wrapper<kgr::mapped_service_t<Type, Map>>
+					>
+				>
+				and callable<
+					constructor_function<
+						detail::v4_source_wrapper<kgr::mapped_service_t<Type, Map>>
+					>,
+					Source&&
+				>
+			)
+		constexpr auto operator()(Source&& source) const -> Type {
+			return kangaru::provide<Type>(
+				constructor<detail::v4_source_wrapper<kgr::mapped_service_t<Type, Map>>>(
+					KANGARU5_FWD(source)
+				)
+			);
+		}
+		
+		template<injectable Type, forwarded_source Source>
+			requires(
+				    not detail::v4_container_service_like<Type>
+				and requires{ typename detail::v4_source_wrapper_type_t<Type>; }
+				and not callable<
+					detail::call_result_t<detail::make_v4_source_injector_function, Source&&>,
+					constructor_function<Type>
+				>
+				and callable<
+					constructor_function<Type>,
+					Source&&
+				>
+			)
+		constexpr auto operator()(Source&& source) const -> Type {
+			return constructor<Type>(KANGARU5_FWD(source));
+		}
+	};
+}
+
+namespace kangaru::v4_compat::detail {
+	template<template<typename> typename Mapping, std::size_t max, typename... Lambdas, forwarded_source Source, construction Construction>
+	auto make_container_base_impl(Source&& source, Construction const& construction) {
+		using mapping = container_lambda_mapping<Mapping, deduced_source_type<Source>, max, Lambdas...>;
+		return container_base<deduced_source_type<Source>, Construction, mapping::template source_for>{
+			KANGARU5_FWD(source),
+			construction
+		};
+	}
+}
+
+KANGARU5_EXPORT namespace kangaru::v4_compat {
+	template<injectable Type>
+	struct intrinsic_service {
+		explicit constexpr intrinsic_service(in_place_t, Type object) : object{std::move(object)} {}
+		
+		static constexpr auto construct(Type object) {
+			return inject(object);
+		}
+		
+		constexpr auto forward() const -> Type {
+			return object;
+		}
+		
+	private:
+		Type object;
+	};
+	
+	template<injectable Type>
+		requires(reference<Type>)
+	struct intrinsic_service<Type> {
+		explicit constexpr intrinsic_service(in_place_t, Type* object) : object{object} {}
+		
+		static constexpr auto construct(Type object) {
+			return inject(std::addressof(object));
+		}
+		
+		constexpr auto forward() const -> Type {
+			return static_cast<Type>(*object);
+		}
+		
+	private:
+		std::remove_reference_t<Type>* object;
+	};
+}
+
+KANGARU5_EXPORT namespace kangaru::v4_compat {
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		make_injector MakeInjector,
+		forwarded_source Source,
+		reflectable_function<max>... Lambdas
+	> requires(not reflectable_function<Source, max>)
+	inline constexpr auto make_compat_container_base(MakeInjector make_injector, Source&& source, Lambdas&&... lambdas) {
+		return detail::make_container_base_impl<container_mapping_with_v4_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
+			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(
+				KANGARU5_FWD(source)
+			),
+			construction_with_alternative{
+				mapped_service_construction<Map>{},
+				construction_with_alternative{
+					select_function_for_type{
+						call_with_injector{
+							KANGARU5_FWD(lambdas),
+							make_injector,
+						}...,
+					},
+					basic_exhaustive_construction{make_injector},
+				}
+			}
+		);
+	}
+	
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source Source,
+		reflectable_function<max>... Lambdas
+	> requires(not reflectable_function<Source, max>)
+	inline constexpr auto make_compat_container_base(Source&& source, Lambdas&&... lambdas) {
+		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
+			make_basic_spread_injector_function<basic_deducer, max>{},
+			KANGARU5_FWD(source),
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		reflectable_function<max>... Lambdas
+	>
+	inline constexpr auto make_compat_container_base(Lambdas&&... lambdas) {
+		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
+			make_basic_spread_injector_function<basic_deducer, max>{},
+			none_source{},
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		make_injector MakeInjector,
+		forwarded_source IfNotFound,
+		forwarded_source Source,
+		reflectable_function<max>... Lambdas
+	> requires(not reflectable_function<IfNotFound, max> and not reflectable_function<Source, max>)
+	inline constexpr auto make_compat_container_base(
+		MakeInjector make_injector,
+		allow_assume_cached_t,
+		IfNotFound&& source_if_not_found,
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return detail::make_container_base_impl<container_mapping_with_v4_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
+			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(with_alternative{
+				KANGARU5_FWD(source),
+				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(KANGARU5_FWD(source_if_not_found))
+			}),
+			construction_with_alternative{
+				mapped_service_construction<Map>{},
+				construction_with_alternative{
+					select_function_for_type{
+						call_with_injector{
+							KANGARU5_FWD(lambdas),
+							make_injector,
+						}...,
+					},
+					basic_exhaustive_construction{make_injector},
+				},
+			}
+		);
+	}
+	
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source IfNotFound,
+		forwarded_source Source,
+		reflectable_function<max>... Lambdas
+	> requires(not reflectable_function<IfNotFound, max> and not reflectable_function<Source, max>)
+	inline constexpr auto make_compat_container_base(
+		allow_assume_cached_t,
+		IfNotFound&& source_if_not_found,
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
+			make_basic_spread_injector_function<basic_deducer, max>{},
+			allow_assume_cached,
+			KANGARU5_FWD(source_if_not_found),
+			KANGARU5_FWD(source),
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source IfNotFound,
+		reflectable_function<max>... Lambdas
+	> requires(not reflectable_function<IfNotFound, max>)
+	inline constexpr auto make_compat_container_base(
+		allow_assume_cached_t,
+		IfNotFound&& source_if_not_found,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
+			make_basic_spread_injector_function<basic_deducer, max>{},
+			allow_assume_cached,
+			KANGARU5_FWD(source_if_not_found),
+			none_source{},
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		detail::map_list Map = kgr::map<>,
+		std::size_t max = 8,
+		template<typename> typename Mapping = default_source_mapping,
+		reflectable_function<max>... Lambdas
+	>
+	inline constexpr auto make_compat_container_base(
+		allow_assume_cached_t,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
+			make_basic_spread_injector_function<basic_deducer, max>{},
+			allow_assume_cached,
+			throw_if_not_found{},
+			none_source{},
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<detail::map_list Map = kgr::map<>, template<typename> typename Mapping = default_source_mapping>
+	inline constexpr auto make_compat_container_base(allow_assume_cached_t) {
+		return detail::make_container_base_impl<container_mapping_with_v4_service_map<Mapping, Map>::template source_for, 0>(
+			KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(throw_if_not_found{}),
+			construction_with_alternative{
+				mapped_service_construction<Map>{},
+				exhaustive_construction{},
+			}
+		);
+	}
 }
 
 KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {

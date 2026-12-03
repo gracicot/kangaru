@@ -42,7 +42,7 @@ namespace kangaru::v4_compat::kgr::detail {
 	
 	template<typename Service, typename F>
 	struct is_valid_autocall_function {
-		static constexpr auto value = kangaru::v4_compat::detail::autocall_entry_callable<Service, F>;
+		static constexpr auto value = kangaru::v4_compat::detail::autocall_entry_callable<kgr::container&, Service, F>;
 	};
 	
 	template<typename Map, typename Service>

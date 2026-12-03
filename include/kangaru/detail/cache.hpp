@@ -301,6 +301,7 @@ KANGARU5_EXPORT namespace kangaru {
 				detail::forward_like_t<T, Value>&&,
 				std::remove_reference_t<Value>
 			>;
+			static_assert(callable_template_1t<SecondStep const&, injected_type, Value&, decltype((Cache::source))>);
 			void(std::as_const(second_step).template operator()<injected_type>(value, Cache::source));
 		}
 		

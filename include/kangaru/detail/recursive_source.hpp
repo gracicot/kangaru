@@ -59,7 +59,7 @@ KANGARU5_EXPORT namespace kangaru {
 	};
 	
 	template<construction Construction, construction Alternative>
-	struct construct_with_alternative {
+	struct construction_with_alternative {
 		template<unqualified_object T, forwarded_source Source>
 			requires(callable_template_1t_returns<T, Construction const&, T, Source&&>)
 		constexpr auto operator()(Source&& source) const -> T {

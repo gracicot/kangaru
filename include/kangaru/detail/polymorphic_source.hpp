@@ -89,7 +89,7 @@ namespace kangaru::detail::polymorphic_source_private {
 	};
 }
 
-namespace kangaru {
+KANGARU5_EXPORT namespace kangaru {
 	struct any_source_of_one_ref;
 	/**
 	 * Wraps any sources that can provide Types and type erase it.
@@ -207,7 +207,7 @@ namespace kangaru {
 	 * Functions of this type cannot be marked as constexpr because it uses a byte buffer based type punning.
 	 * Unions cannot be used for this type because we must type erase the return type of the provide function.
 	 */
-	KANGARU5_EXPORT struct any_source_of_one_ref {
+	struct any_source_of_one_ref {
 		template<injectable T>
 		constexpr explicit any_source_of_one_ref(any_source_of_ref<T> const& source) : source{source.source} {
 			static_assert(
@@ -261,8 +261,9 @@ namespace kangaru {
 		alignas(alignof(dummy_function_container))
 		std::byte function_container_type_erased[sizeof(dummy_function_container)];
 	};
-	
-	namespace detail::polymorphic_source_private {
+}
+
+namespace kangaru::detail::polymorphic_source_private {
 		template<typename>
 		struct override_polymorphic {};
 		
@@ -273,9 +274,10 @@ namespace kangaru {
 		
 		template<typename Tuple>
 		using override_polymorphic_t = typename override_polymorphic<Tuple>::type;
-	}
-	
-	KANGARU5_EXPORT template<source Source, injectable Primary>
+}
+
+KANGARU5_EXPORT namespace kangaru {
+	template<source Source, injectable Primary>
 	struct with_polymorphic_cast {
 		Source source;
 		

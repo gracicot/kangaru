@@ -26,7 +26,7 @@ module;
 #include <version>
 
 
-#include "kangaru/detail/define.hpp"
+#include <kangaru/detail/define.hpp>
 
 #if KANGARU5_OPTIONAL_IMPLEMENTATION() == 1
 	#include <optional>
@@ -38,12 +38,12 @@ module;
 	#error "Unknown optional implementation"
 #endif
 
-#include "kangaru/detail/undef.hpp"
+#include <kangaru/detail/undef.hpp>
 
 export module kangaru;
 
 #define KANGARU5_MODULES
 
 extern "C++" {
-	#include "kangaru/kangaru.hpp"
+	#include <kangaru/kangaru.hpp>
 }

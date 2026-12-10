@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 
 TEST_CASE("Container returns a service from a definition", "[service]") {
 	struct Service {};

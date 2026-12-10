@@ -1,7 +1,7 @@
 #pragma once
 
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 
 namespace kangaru::v4_compat::kgr::detail {
 	template<typename Service, typename... Args>
@@ -32,7 +32,7 @@ namespace kangaru::v4_compat::kgr::detail {
 	
 	template<typename Service>
 	struct is_service {
-		static constexpr auto value = kangaru::v4_compat::detail::v4_source<Service>;
+		static constexpr auto value = kangaru::v4_compat::service_definition<Service>;
 	};
 	
 	template<typename Service>

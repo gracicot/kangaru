@@ -1,7 +1,7 @@
 #include <iostream>
 
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 
 /**
  * This example reflects snippets of code found in the documentation section 8: Operator Services

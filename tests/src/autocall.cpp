@@ -1,12 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 
 #include "v4_test_helper.hpp"
 
 #define METHOD(...) ::kgr::method<decltype(__VA_ARGS__), __VA_ARGS__>
-
-
 
 TEST_CASE("Container call each function in autocall", "[autocall]") {
 	SECTION("One method called") {

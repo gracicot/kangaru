@@ -1,5 +1,5 @@
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 
 #include <fmt/core.h>
 #include <catch2/catch_test_macros.hpp>

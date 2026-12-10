@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.31)
+cmake_minimum_required(VERSION 4.5.0)
 
 project(kangaru VERSION 5.0.0 LANGUAGES CXX)
 
@@ -47,7 +47,27 @@ PUBLIC FILE_SET HEADERS
 		include
 	FILES
 		include/kangaru/kangaru.hpp
-		include/kangaru/compatibility_v4.hpp
+		include/kangaru/v4_compat.hpp
+		include/kangaru/detail/v4_compat/autocall.hpp
+		include/kangaru/detail/v4_compat/autowire.hpp
+		include/kangaru/detail/v4_compat/autowire_services.hpp
+		include/kangaru/detail/v4_compat/concepts.hpp
+		include/kangaru/detail/v4_compat/construct_function.hpp
+		include/kangaru/detail/v4_compat/container.hpp
+		include/kangaru/detail/v4_compat/container_base.hpp
+		include/kangaru/detail/v4_compat/exceptions.hpp
+		include/kangaru/detail/v4_compat/injection.hpp
+		include/kangaru/detail/v4_compat/injector.hpp
+		include/kangaru/detail/v4_compat/operators.hpp
+		include/kangaru/detail/v4_compat/optional.hpp
+		include/kangaru/detail/v4_compat/polymorphic.hpp
+		include/kangaru/detail/v4_compat/predicate.hpp
+		include/kangaru/detail/v4_compat/service_adapter.hpp
+		include/kangaru/detail/v4_compat/service_map.hpp
+		include/kangaru/detail/v4_compat/services.hpp
+		include/kangaru/detail/v4_compat/single.hpp
+		include/kangaru/detail/v4_compat/type_id.hpp
+		include/kangaru/detail/v4_compat/utility.hpp
 		include/kangaru/detail/tl/optional.hpp
 		include/kangaru/detail/allocator.hpp
 		include/kangaru/detail/attributes.hpp
@@ -88,6 +108,7 @@ if(KANGARU_HAS_CPP_MODULES)
 		PUBLIC FILE_SET CXX_MODULES
 			FILES
 				src/kangaru.cpp
+				src/kangaru.v4_compat.cpp
 	)
 	target_compile_features(kangaru PUBLIC cxx_std_20)
 	target_compile_options(kangaru PUBLIC $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)

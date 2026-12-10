@@ -1,5 +1,5 @@
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 #include <iostream>
 #include <unordered_map>
 #include <functional>

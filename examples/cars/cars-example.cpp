@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 #include <kangaru/kangaru.hpp>
-#include <kangaru/compatibility_v4.hpp>
+#include <kangaru/v4_compat.hpp>
 
 struct Fuel {
 	auto getPrice() const noexcept -> double {

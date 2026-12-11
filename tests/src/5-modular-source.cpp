@@ -270,14 +270,14 @@ TEST_CASE("Modular source can provide a type", "[modular]") {
 	}
 	
 	SECTION("Using in-place factory function empty") {
-		auto in_place_source = kangaru::make_modular_source_in_place();
-		auto source = kangaru::in_place_construct_result_t<decltype(in_place_source)>{std::move(in_place_source)};
+		auto make_in_place_source = []{ return kangaru::make_modular_source_in_place(); };
+		auto source = kangaru::in_place_construct_result_t<decltype(make_in_place_source())>{make_in_place_source()};
 		static_assert(std::same_as<kangaru::modular_source<>, decltype(source)>);
 	}
 	
 	SECTION("Using in-place factory function source only") {
-		auto in_place_source = kangaru::make_modular_source_in_place(kangaru::object_source{42});
-		auto source = kangaru::in_place_construct_result_t<decltype(in_place_source)>{std::move(in_place_source)};
+		auto make_in_place_source = []{ return kangaru::make_modular_source_in_place(kangaru::object_source{42}); };
+		auto source = kangaru::in_place_construct_result_t<decltype(make_in_place_source())>{make_in_place_source()};
 		static_assert(
 			std::same_as<
 				kangaru::modular_source<kangaru::exhaustive_construction, kangaru::object_source<int>>,

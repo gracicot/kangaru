@@ -241,6 +241,7 @@ KANGARU5_EXPORT namespace kangaru {
 		constexpr auto insert_or_assign_overrides(T& value) -> void {
 			using overrides = overrides_in_cache_t<T>;
 			std::apply([this, &value](auto... s) {
+				[[maybe_unused]]
 				auto const for_each = [this](auto i, T& value) {
 					using override = std::tuple_element_t<i, overrides>;
 					constexpr auto id = KANGARU5_NO_ADL(type_id_for<override>)();
@@ -255,6 +256,7 @@ KANGARU5_EXPORT namespace kangaru {
 			auto n = size_type{};
 			using overrides = overrides_in_cache_t<T>;
 			std::apply([this, &n](auto... s) {
+				[[maybe_unused]]
 				auto const for_each = [this, &n](auto i) {
 					using override = std::tuple_element_t<i, overrides>;
 					constexpr auto id = KANGARU5_NO_ADL(type_id_for<override>)();

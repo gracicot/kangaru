@@ -90,19 +90,19 @@
       "name": "dev-linux",
       "displayName": "Linux development",
       "binaryDir": "${sourceDir}/build/dev-linux",
-      "inherits": ["generator-multi", "vcpkg", "dev"]
+      "inherits": ["generator-multi", "vcpkg", "dev", "platform-linux"]
     },
     {
       "name": "dev-macos",
       "displayName": "macOS development",
       "binaryDir": "${sourceDir}/build/dev-linux",
-      "inherits": ["generator-multi", "vcpkg", "dev"]
+      "inherits": ["generator-multi", "vcpkg", "dev", "platform-macos"]
     },
     {
       "name": "ci-linux",
       "displayName": "Linux Continuous Integration",
       "binaryDir": "${sourceDir}/build/ci-linux",
-      "inherits": ["generator-single", "vcpkg", "dev"],
+      "inherits": ["generator-single", "vcpkg", "dev", "platform-linux"],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -111,7 +111,7 @@
       "name": "ci-macos",
       "displayName": "macOS Continuous Integration",
       "binaryDir": "${sourceDir}/build/ci-macos",
-      "inherits": ["generator-single", "vcpkg", "dev"],
+      "inherits": ["generator-single", "vcpkg", "dev", "platform-macos"],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -120,7 +120,7 @@
       "name": "ci-windows",
       "displayName": "macOS Continuous Integration",
       "binaryDir": "${sourceDir}/build/ci-windows",
-      "inherits": ["generator-single", "vcpkg", "dev"],
+      "inherits": ["generator-single", "vcpkg", "dev", "platform-windows"],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -147,6 +147,27 @@
       "description": "Compiles with optimisation enabled",
       "configuration": "Release",
       "configurePreset": "dev-linux"
+    },
+    {
+      "name": "dev-macos-debug",
+      "displayName": "Debug",
+      "description": "Compiles with debug informations",
+      "configuration": "Debug",
+      "configurePreset": "dev-macos"
+    },
+    {
+      "name": "dev-macos-relwithdebinfo",
+      "displayName": "RelWithDebInfo",
+      "description": "Compiles with optimisations and debug informations",
+      "configuration": "RelWithDebInfo",
+      "configurePreset": "dev-macos"
+    },
+    {
+      "name": "dev-macos-release",
+      "displayName": "Release",
+      "description": "Compiles with optimisation enabled",
+      "configuration": "Release",
+      "configurePreset": "dev-macos"
     },
     {
       "name": "ci-linux",
@@ -194,6 +215,24 @@
       "inherits": "default-test",
       "configuration": "Release",
       "configurePreset": "dev-linux"
+    },
+    {
+      "name": "dev-macos-debug",
+      "inherits": "default-test",
+      "configuration": "Debug",
+      "configurePreset": "dev-macos"
+    },
+    {
+      "name": "dev-macos-relwithdebinfo",
+      "inherits": "default-test",
+      "configuration": "RelWithDebInfo",
+      "configurePreset": "dev-macos"
+    },
+    {
+      "name": "dev-macos-release",
+      "inherits": "default-test",
+      "configuration": "Release",
+      "configurePreset": "dev-macos"
     },
     {
       "name": "ci-linux",

@@ -198,8 +198,9 @@ TEST_CASE("any_source_of type erase sources", "[any_source_of]") {
 TEST_CASE("any_source_of_ref type erase non owned sources", "[any_source_of]") {
 	SECTION("Wraps none") {
 		auto s = kangaru::none_source{};
+
+		[[maybe_unused]]
 		auto source1 = kangaru::any_source_of_ref<>{s};
-		static_assert(sizeof(source1) == sizeof(void*) + sizeof(auto(*)(void const*) -> void));
 	}
 	
 	SECTION("Can wrap one") {

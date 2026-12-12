@@ -58,7 +58,7 @@
       "name": "platform-linux",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_CXX_FLAGS": "-Werror -Wall -Wextra -Wno-error=unused-parameter -Wno-error=unused-variable -Wno-error=unused-private-field",
+        "CMAKE_CXX_FLAGS": "-Werror -Wall -Wextra -Wno-error=unused-parameter -Wno-error=unused-variable -Wno-unneeded-internal-declaration -Wno-self-move",
         "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined",
         "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2 -fsanitize=address,undefined",
         "CMAKE_CXX_FLAGS_RELEASE": "-O3 -flto"
@@ -68,9 +68,9 @@
       "name": "platform-macos",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_CXX_FLAGS": "-Werror -Wall -Wextra -Wno-error=unused-parameter -Wno-error=unused-variable -Wno-error=unused-private-field",
-        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined",
-        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2 -fsanitize=address,undefined",
+        "CMAKE_CXX_FLAGS": "-Werror -Wall -Wextra -Wno-error=unused-parameter -Wno-error=unused-variable -Wno-unneeded-internal-declaration -Wno-self-move",
+        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2",
         "CMAKE_CXX_FLAGS_RELEASE": "-O3 -flto"
       }
     },

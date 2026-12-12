@@ -25,19 +25,19 @@ struct transparent_rebindable_3 {
 template<typename T>
 struct transparent_rebindable_4 {
 	T source;
-	explicit transparent_rebindable_4(T source) {}
+	explicit transparent_rebindable_4(T source) : source(std::move(source)) {}
 };
 
 template<typename T, typename P>
 struct transparent_rebindable_5 {
 	T source;
-	explicit transparent_rebindable_5(T source) {}
+	explicit transparent_rebindable_5(T source) : source(std::move(source)) {}
 };
 
 template<typename T, template<typename> typename TT>
 struct transparent_rebindable_6 {
 	T source;
-	explicit transparent_rebindable_6(T source) {}
+	explicit transparent_rebindable_6(T source) : source(std::move(source)) {}
 };
 
 template<typename T>
@@ -60,19 +60,20 @@ struct not_rebindable_2 {
 template<typename T, typename P>
 struct not_rebindable_3 {
 	T source;
-	explicit not_rebindable_3(T source, P param) {}
+	P param;
+	explicit not_rebindable_3(T source, P param) : source(std::move(source)), param(std::move(param)) {}
 };
 
 template<template<typename> typename TT, typename T>
 struct not_rebindable_4 {
 	T source;
-	explicit not_rebindable_4(T source) {}
+	explicit not_rebindable_4(T source) : source(std::move(source)) {}
 };
 
 template<int, typename T>
 struct not_rebindable_5 {
 	T source;
-	explicit not_rebindable_5(T source) {}
+	explicit not_rebindable_5(T source) : source(std::move(source)) {}
 };
 
 template<typename T, template<typename, typename> typename TT>
@@ -82,7 +83,7 @@ struct not_rebindable_6 {
 
 template<typename T>
 struct not_rebindable_7 {
-	explicit not_rebindable_7(T source) {}
+	explicit not_rebindable_7([[maybe_unused]] T source) {}
 };
 
 template<kangaru::source Source>
@@ -90,7 +91,7 @@ struct stateful_rebindable_1 {
 	Source source;
 	
 	template<kangaru::forwarded<stateful_rebindable_1> Original, kangaru::forwarded_source NewSource>
-	static constexpr auto rebind(Original&& self, NewSource&& new_source) {
+	static constexpr auto rebind(Original&&, NewSource&& new_source) {
 		return stateful_rebindable_1<kangaru::deduced_source_type<NewSource>>{
 			std::forward<NewSource>(new_source)
 		};
@@ -102,7 +103,7 @@ struct stateful_rebindable_2 {
 	Source source;
 	
 	template<kangaru::forwarded<stateful_rebindable_2> Original>
-	static constexpr auto rebind(Original&& self, kangaru::none_source&& new_source) {
+	static constexpr auto rebind(Original&&, [[maybe_unused]] kangaru::none_source&& new_source) {
 		return stateful_rebindable_1<kangaru::none_source>{
 			kangaru::none_source{}
 		};
@@ -115,7 +116,7 @@ struct adversarial_1 {
 	Source source;
 	
 	template<kangaru::forwarded<adversarial_1> Original, kangaru::different_from<kangaru::none_source> NewSource>
-	static constexpr auto rebind(Original&& self, NewSource new_source) {
+	static constexpr auto rebind(Original&&, NewSource new_source) {
 		return stateful_rebindable_1<NewSource>{
 			std::move(new_source)
 		};

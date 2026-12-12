@@ -21,7 +21,7 @@ constexpr auto test_valid_incremental_source(F const&...) {
 TEST_CASE("Incremental source", "[modular]") {
 	SECTION("Construct sources from callbacks") {
 		auto source = kangaru::incremental_source{
-			[](kangaru::composed_source<> constructed) {
+			[](kangaru::composed_source<>) {
 				return kangaru::object_source{42};
 			},
 		};
@@ -35,7 +35,7 @@ TEST_CASE("Incremental source", "[modular]") {
 	
 	SECTION("Construct sources from two") {
 		auto source = kangaru::incremental_source{
-			[](kangaru::composed_source<> constructed) {
+			[](kangaru::composed_source<>) {
 				return kangaru::object_source{42};
 			},
 			[](kangaru::composed_source<kangaru::source_reference_wrapper<kangaru::object_source<int>>> constructed) {
@@ -62,7 +62,7 @@ TEST_CASE("Incremental source", "[modular]") {
 	
 	SECTION("Construct using lambda auto") {
 		auto source = kangaru::incremental_source{
-			[](kangaru::source auto constructed) {
+			[](kangaru::source auto) {
 				return kangaru::object_source{42};
 			},
 			[](kangaru::source auto constructed) {
@@ -90,7 +90,7 @@ TEST_CASE("Incremental source", "[modular]") {
 	
 	SECTION("Construct sources from three") {
 		auto source = kangaru::incremental_source{
-			[](kangaru::composed_source<> constructed) {
+			[](kangaru::composed_source<>) {
 				return kangaru::object_source{42};
 			},
 			[](kangaru::composed_source<kangaru::source_reference_wrapper<kangaru::object_source<int>>> constructed) {
@@ -141,7 +141,7 @@ TEST_CASE("Incremental source", "[modular]") {
 		};
 		
 		auto source = kangaru::incremental_source{
-			[](kangaru::composed_source<> constructed) {
+			[](kangaru::composed_source<>) {
 				return kangaru::object_source{42};
 			},
 			[](kangaru::composed_source<kangaru::source_reference_wrapper<kangaru::object_source<int>>> constructed) {
@@ -191,7 +191,7 @@ TEST_CASE("Incremental source", "[modular]") {
 		};
 		
 		auto source = kangaru::incremental_source{
-			[](kangaru::source auto none) {
+			[](kangaru::source auto) {
 				return value_cat_source{};
 			}
 		};
@@ -206,7 +206,7 @@ TEST_CASE("Incremental source", "[modular]") {
 
 	SECTION("Provide different types depending on the source constructed") {
 		auto source = kangaru::incremental_source{
-			[](auto none) {
+			[]([[maybe_unused]] auto none) {
 				return kangaru::derived_shared_pointer_source<unmapped_abstract, unmapped_concrete>{42};
 			},
 			[](auto constructed) {

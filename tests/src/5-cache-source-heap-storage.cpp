@@ -70,7 +70,7 @@ static_assert(not kangaru::cache_map_stores<std::unordered_map<kangaru::type_id,
 template<kangaru::injectable>
 using always_int = int;
 
-static auto provide_count = 0ull;
+static auto provide_count = 0;
 
 struct count_second_step {
 	auto operator()(auto& inserted, kangaru::forwarded_source auto&& source) const {

@@ -123,7 +123,7 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<injectable T, forwarded_source Source> requires(callable<decltype(f), T&>)
-		constexpr auto operator()(T& object, Source&& source) const -> void {
+		constexpr auto operator()(T& object, [[maybe_unused]] Source&& source) const -> void {
 			f(object);
 		}
 	};

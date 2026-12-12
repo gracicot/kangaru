@@ -129,7 +129,7 @@ struct has_second_step {
 	
 	friend auto attribute(kangaru::allow_runtime_caching<has_second_step&>) -> std::true_type;
 	friend auto attribute(kangaru::second_step_init<has_second_step&>) -> kangaru::call_function<
-		[](has_second_step& instance, kangaru::forwarded_source auto&& source) {
+		[](has_second_step& instance, [[maybe_unused]] kangaru::forwarded_source auto&& source) {
 			has_second_step::init(instance);
 		}
 	>;
@@ -145,7 +145,7 @@ struct non_cached_with_second_step {
 	}
 	
 	friend auto attribute(kangaru::second_step_init<non_cached_with_second_step>) -> kangaru::call_function<
-		[](non_cached_with_second_step& instance, kangaru::forwarded_source auto&& source) {
+		[](non_cached_with_second_step& instance, [[maybe_unused]] kangaru::forwarded_source auto&& source) {
 			non_cached_with_second_step::init(instance);
 		}
 	>;
@@ -306,6 +306,7 @@ TEMPLATE_TEST_CASE("Container act a bit like kangaru 4", "[container]",
 			
 			auto& a2 = container.template provide<service_a&>();
 			CHECK(a2.i == 7);
+			CHECK(std::addressof(a2) == std::addressof(ac2));
 			
 			auto new_value = service_a{};
 			new_value.i = 2;

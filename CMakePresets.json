@@ -35,8 +35,6 @@
       "hidden": true,
       "cacheVariables": {
         "KANGARU_BUILD_EXAMPLES": "ON",
-        "KANGARU_REVERSE_DESTRUCTION": "ON",
-        "KANGARU_NO_EXCEPTION": "OFF",
         "KANGARU_TEST": "ON"
       }
     },
@@ -46,9 +44,6 @@
       "hidden": true,
       "cacheVariables": {
         "KANGARU_BUILD_EXAMPLES": "ON",
-        "KANGARU_REVERSE_DESTRUCTION": "ON",
-        "KANGARU_HASH_TYPE_ID": "ON",
-        "KANGARU_NO_EXCEPTION": "OFF",
         "KANGARU_TEST": "ON",
         "CMAKE_COLOR_DIAGNOSTICS": "ON",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -96,30 +91,36 @@
       "inherits": ["generator-multi", "vcpkg", "dev", "platform-macos"]
     },
     {
+      "name": "dev-windows",
+      "displayName": "macOS development",
+      "binaryDir": "${sourceDir}/build/dev-linux",
+      "inherits": ["generator-multi", "vcpkg", "dev", "platform-windows"]
+    },
+    {
       "name": "ci-linux",
       "displayName": "Linux Continuous Integration",
       "binaryDir": "${sourceDir}/build/ci-linux",
-      "inherits": ["generator-single", "vcpkg", "dev", "platform-linux"],
+      "inherits": ["generator-single", "vcpkg", "ci", "platform-linux"],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
       }
     },
     {
       "name": "ci-macos",
       "displayName": "macOS Continuous Integration",
       "binaryDir": "${sourceDir}/build/ci-macos",
-      "inherits": ["generator-single", "vcpkg", "dev", "platform-macos"],
+      "inherits": ["generator-single", "vcpkg", "ci", "platform-macos"],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
       }
     },
     {
       "name": "ci-windows",
       "displayName": "macOS Continuous Integration",
       "binaryDir": "${sourceDir}/build/ci-windows",
-      "inherits": ["generator-single", "vcpkg", "dev", "platform-windows"],
+      "inherits": ["generator-single", "vcpkg", "ci", "platform-windows"],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
       }
     }
   ],
@@ -165,6 +166,27 @@
       "description": "Compiles with optimisation enabled",
       "configuration": "Release",
       "configurePreset": "dev-macos"
+    },
+    {
+      "name": "dev-windows-debug",
+      "displayName": "Debug",
+      "description": "Compiles with debug informations",
+      "configuration": "Debug",
+      "configurePreset": "dev-windows"
+    },
+    {
+      "name": "dev-windows-relwithdebinfo",
+      "displayName": "RelWithDebInfo",
+      "description": "Compiles with optimisations and debug informations",
+      "configuration": "RelWithDebInfo",
+      "configurePreset": "dev-windows"
+    },
+    {
+      "name": "dev-windows-release",
+      "displayName": "Release",
+      "description": "Compiles with optimisation enabled",
+      "configuration": "Release",
+      "configurePreset": "dev-windows"
     },
     {
       "name": "ci-linux",
@@ -230,6 +252,24 @@
       "inherits": "default-test",
       "configuration": "Release",
       "configurePreset": "dev-macos"
+    },
+    {
+      "name": "dev-windows-debug",
+      "inherits": "default-test",
+      "configuration": "Debug",
+      "configurePreset": "dev-windows"
+    },
+    {
+      "name": "dev-windows-relwithdebinfo",
+      "inherits": "default-test",
+      "configuration": "RelWithDebInfo",
+      "configurePreset": "dev-windows"
+    },
+    {
+      "name": "dev-windows-release",
+      "inherits": "default-test",
+      "configuration": "Release",
+      "configurePreset": "dev-windows"
     },
     {
       "name": "ci-linux",

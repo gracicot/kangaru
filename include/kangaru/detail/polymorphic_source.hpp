@@ -33,7 +33,7 @@ namespace kangaru::detail::polymorphic_source_private {
 		using provide_function_ptr = detail::function_pointer_t<auto(void*) -> T>;
 		
 		struct vtable_t {
-			[[no_unique_address]]
+			KANGARU5_NO_UNIQUE_ADDRESS
 			std::tuple<provide_function_ptr<Types>...> provide;
 			auto(*destroy)(void const*) -> void = nullptr;
 			

@@ -205,9 +205,10 @@ TEST_CASE("Incremental source", "[modular]") {
 	}
 
 	SECTION("Provide different types depending on the source constructed") {
+		static constexpr auto value = 42.f;
 		auto source = kangaru::incremental_source{
 			[]([[maybe_unused]] auto none) {
-				return kangaru::derived_shared_pointer_source<unmapped_abstract, unmapped_concrete>{42};
+				return kangaru::derived_shared_pointer_source<unmapped_abstract, unmapped_concrete>{value};
 			},
 			[](auto constructed) {
 				return kangaru::reference_source<unmapped_dependent_on<std::shared_ptr<unmapped_abstract>>>{
@@ -231,8 +232,8 @@ TEST_CASE("Incremental source", "[modular]") {
 			}
 		};
 		
-		CHECK(kangaru::provide<std::shared_ptr<unmapped_abstract>>(source)->value == 42);
-		CHECK(kangaru::provide<unmapped_dependent_on<std::shared_ptr<unmapped_abstract>>&>(source).value->value == 42);
+		CHECK(kangaru::provide<std::shared_ptr<unmapped_abstract>>(source)->value == value);
+		CHECK(kangaru::provide<unmapped_dependent_on<std::shared_ptr<unmapped_abstract>>&>(source).value->value == value);
 		CHECK(kangaru::provide<std::unique_ptr<unmapped_dependent_on<unmapped_dependent_on<std::shared_ptr<unmapped_abstract>>&>>>(source)->value.value->value == 42);
 	}
 	

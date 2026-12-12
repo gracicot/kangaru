@@ -11,6 +11,13 @@ PUBLIC FILE_SET HEADERS
 		include/container_test_helper.hpp
 )
 
+target_compile_options(kangaru_test_common INTERFACE
+	$<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>:-Werror -Wall -Wextra -Wno-error=unused-parameter -Wno-error=unused-variable -Wno-unneeded-internal-declaration -Wno-self-move>
+	$<$<CXX_COMPILER_ID:GNU>:-Werror -Wall -Wextra -Wno-error=unused-parameter -Wno-error=unused-variable -Wno-self-move -Wno-uninitialized>
+	$<$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,14>>:-Wno-missing-field-initializers>
+	$<$<CXX_COMPILER_ID:MSVC>:/wd4464 /w14165 /w44242 /w44254 /w44263 /w34265 /w34287 /w44296 /w44365 /w44388 /w14545 /w14546 /w14547 /w14549 /w14555 /w34619 /w34640 /w24826 /w14905 /w14906 /w14928 /w45038 /W4>
+)
+
 target_link_libraries(kangaru_test_common INTERFACE kangaru::kangaru Catch2::Catch2 Catch2::Catch2WithMain fmt::fmt)
 
 function(kangaru_add_compilation_failure testname error_message)

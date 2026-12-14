@@ -70,7 +70,7 @@ static_assert(not kangaru::cache_map_stores<std::unordered_map<kangaru::type_id,
 template<kangaru::injectable>
 using always_int = int;
 
-static auto provide_count = 0ull;
+static auto provide_count = 0;
 
 struct count_second_step {
 	auto operator()(auto& inserted, kangaru::forwarded_source auto&& source) const {
@@ -162,10 +162,12 @@ TEMPLATE_TEST_CASE("Cache act has a subset of the map interface", "[cache]",
 	}
 	
 	SECTION("Can insert or assign") {
-		auto [it, inserted] = cache.insert_or_assign(kangaru::type_id_for<float>(), 4.5f);
-		REQUIRE(inserted);
-		CHECK(cache.contains(kangaru::type_id_for<float>()));
-		CHECK(std::any_cast<float>(it->second) == 4.5f);
+		{
+			auto [it, inserted] = cache.insert_or_assign(kangaru::type_id_for<float>(), 4.5f);
+			REQUIRE(inserted);
+			CHECK(cache.contains(kangaru::type_id_for<float>()));
+			CHECK(std::any_cast<float>(it->second) == 4.5f);
+		}
 		
 		{
 			auto [it, inserted] = cache.insert_or_assign(kangaru::type_id_for<float>(), 6.5f);
@@ -227,8 +229,8 @@ TEMPLATE_TEST_CASE("Cache act has a subset of the map interface", "[cache]",
 }
 
 TEST_CASE("Runtime source will cache sources results", "[cache]") {
-	auto source = increment_source{};
 	SECTION("Will cache the result of sources") {
+		auto source = increment_source{};
 		auto runtime_source = kangaru::with_cache<kangaru::with_heap_storage<decltype(kangaru::ref(source))>>{kangaru::with_heap_storage{kangaru::ref(source)}};
 		
 		CHECK(*kangaru::provide<int*>(runtime_source) == 0);

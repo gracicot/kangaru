@@ -129,7 +129,7 @@ struct has_second_step {
 	
 	friend auto attribute(kangaru::allow_runtime_caching<has_second_step&>) -> std::true_type;
 	friend auto attribute(kangaru::second_step_init<has_second_step&>) -> kangaru::call_function<
-		[](has_second_step& instance, kangaru::forwarded_source auto&& source) {
+		[](has_second_step& instance, [[maybe_unused]] kangaru::forwarded_source auto&& source) {
 			has_second_step::init(instance);
 		}
 	>;
@@ -145,7 +145,7 @@ struct non_cached_with_second_step {
 	}
 	
 	friend auto attribute(kangaru::second_step_init<non_cached_with_second_step>) -> kangaru::call_function<
-		[](non_cached_with_second_step& instance, kangaru::forwarded_source auto&& source) {
+		[](non_cached_with_second_step& instance, [[maybe_unused]] kangaru::forwarded_source auto&& source) {
 			non_cached_with_second_step::init(instance);
 		}
 	>;
@@ -171,11 +171,11 @@ struct deep_circular_1;
 
 struct deep_circular_4 {
 	deep_circular_4() { fmt::println("dc4"); }
-	std::shared_ptr<deep_circular_1> dep;
+	std::weak_ptr<deep_circular_1> dep;
 	
 	friend auto attribute(kangaru::allow_runtime_caching<std::shared_ptr<deep_circular_4>>) -> std::true_type;
 	friend auto attribute(kangaru::second_step_init<std::shared_ptr<deep_circular_4>>) ->
-		kangaru::call_second_step_on_dereference<kangaru::assign_member<&deep_circular_4::dep>>;
+		kangaru::call_second_step_on_dereference<kangaru::assign_member<&deep_circular_4::dep, std::shared_ptr<deep_circular_1>>>;
 };
 
 struct deep_circular_3 {
@@ -306,6 +306,7 @@ TEMPLATE_TEST_CASE("Container act a bit like kangaru 4", "[container]",
 			
 			auto& a2 = container.template provide<service_a&>();
 			CHECK(a2.i == 7);
+			CHECK(std::addressof(a2) == std::addressof(ac2));
 			
 			auto new_value = service_a{};
 			new_value.i = 2;
@@ -562,7 +563,7 @@ TEMPLATE_TEST_CASE("Container act a bit like kangaru 4", "[container]",
 	SECTION("Supports deep circular dependency using second step init") {
 		auto dep2 = kangaru::provide<std::shared_ptr<deep_circular_2>>(container);
 		auto dep4 = kangaru::provide<std::shared_ptr<deep_circular_4>>(container);
-		CHECK(dep2->dep == dep4->dep->dep->dep);
+		CHECK(dep2->dep == dep4->dep.lock()->dep->dep);
 	}
 }
 

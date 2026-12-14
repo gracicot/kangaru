@@ -58,6 +58,7 @@ TEST_CASE("Source reference wrapper", "[source]") {
 			auto ref4 = kangaru::ref(ref2);
 			
 			static_assert(std::same_as<decltype(ref1), decltype(ref3)>);
+			static_assert(std::same_as<decltype(ref3), decltype(ref4)>);
 			CHECK(std::addressof(ref1.unwrap()) == std::addressof(ref2.unwrap()));
 		}
 	}
@@ -90,6 +91,7 @@ TEST_CASE("Source forwarding wrapper", "[source]") {
 			auto ref4 = kangaru::fwd_ref(ref2);
 			
 			static_assert(std::same_as<decltype(ref1), decltype(ref3)>);
+			static_assert(std::same_as<decltype(ref3), decltype(ref4)>);
 			CHECK(std::addressof(ref1.unwrap()) == std::addressof(ref2.unwrap()));
 		}
 		

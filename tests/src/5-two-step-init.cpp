@@ -12,7 +12,7 @@ struct type1 {
 struct type2 {
 	int b;
 	
-	static void call(type2& instance, kangaru::forwarded_source auto&& source) {
+	static void call(type2& instance, [[maybe_unused]] kangaru::forwarded_source auto&& source) {
 		instance.b = 1;
 	}
 	
@@ -26,7 +26,7 @@ struct type2 {
 struct type3 {
 	int b;
 	
-	static void call(type3& instance, kangaru::forwarded_source auto&& source) {
+	static void call(type3& instance, [[maybe_unused]] kangaru::forwarded_source auto&& source) {
 		instance.b = 1;
 	}
 	

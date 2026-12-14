@@ -8,19 +8,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
-        xcode: ["16.3", "16.4", "26.0", "26.1", "26.2"]
+        os: [macos-26, xcode-27]
+        xcode: ["26.4", "26.5", "26.6", "27.1", "27.2"]
         exclude:
-          - os: macos-15
-            xcode: "26.0"
-          - os: macos-15
-            xcode: "26.1"
-          - os: macos-15
-            xcode: "26.2"
           - os: macos-26
-            xcode: "16.3"
+            xcode: "27.1"
           - os: macos-26
-            xcode: "16.4"
+            xcode: "27.2"
+          - os: xcode-27
+            xcode: "26.4"
+          - os: xcode-27
+            xcode: "26.5"
+          - os: xcode-27
+            xcode: "26.6"
 
     steps:
       - uses: actions/checkout@v5
@@ -37,25 +37,25 @@ jobs:
       - name: 'Run CMake C++20'
         uses: lukka/run-cmake@v10
         with:
-          configurePreset: 'ci-linux'
-          buildPreset: 'ci-linux'
-          testPreset: 'ci-linux'
+          configurePreset: 'ci-macos'
+          buildPreset: 'ci-macos'
+          testPreset: 'ci-macos'
           configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=20']"
 
       - name: 'Run CMake C++23'
         uses: lukka/run-cmake@v10
         with:
-          configurePreset: 'ci-linux'
-          buildPreset: 'ci-linux'
-          testPreset: 'ci-linux'
+          configurePreset: 'ci-macos'
+          buildPreset: 'ci-macos'
+          testPreset: 'ci-macos'
           configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=23']"
 
       - name: 'Run CMake C++26'
         uses: lukka/run-cmake@v10
         with:
-          configurePreset: 'ci-linux'
-          buildPreset: 'ci-linux'
-          testPreset: 'ci-linux'
+          configurePreset: 'ci-macos'
+          buildPreset: 'ci-macos'
+          testPreset: 'ci-macos'
           configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=26']"
 
   linux-clang:
@@ -113,6 +113,12 @@ jobs:
       - uses: nicknovitski/nix-develop@v1
         with:
           arguments: ".#ci-gcc${{ matrix.gcc }}"
+
+      - name: 'ASAN Workaround for GCC13'
+        # Issue on GCC13 with address sanitizer: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=113430
+        # The workaround is to manually set the ASLR entropy.
+        if: matrix.gcc == 13
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
 
       - name: 'Run CMake C++20'
         uses: lukka/run-cmake@v10

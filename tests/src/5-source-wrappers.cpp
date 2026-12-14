@@ -377,7 +377,7 @@ struct with_heap_storage_mutable {
 		);
 	}
 	
-	mutable kangaru::default_heap_storage storage;
+	mutable kangaru::default_heap_storage storage = {};
 };
 
 struct test_with_dereference_with_cast_from {

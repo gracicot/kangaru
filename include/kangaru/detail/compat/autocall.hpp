@@ -12,7 +12,7 @@
 
 #include "../define.hpp"
 
-namespace kangaru::v4_compat {
+namespace kangaru::compat {
 	template<typename Service>
 	concept service_definition_has_autocall = requires{
 		typename Service::autocall_functions;
@@ -20,7 +20,7 @@ namespace kangaru::v4_compat {
 	};
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<map_list Map, typename... Functions>
 	struct autocall_base {
 		using autocall_functions = std::tuple<Functions...>;
@@ -28,7 +28,7 @@ namespace kangaru::v4_compat::detail {
 	};
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	template<typename T, std::decay_t<T> t>
 	using method = std::integral_constant<std::decay_t<T>, t>;
 	
@@ -42,7 +42,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 	struct autocall<map<Maps...>, Functions...> : detail::autocall_base<map<Maps...>, Functions...> {};
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename Service, typename F, typename... Args>
 	concept service_call_callable = service_definition<Service> and requires(Service& service, F&& function, Args&&... args) {
 		{ service.call(KANGARU5_FWD(function), KANGARU5_FWD(args)...) };
@@ -94,7 +94,7 @@ namespace kangaru::v4_compat::detail {
 		(... and autocall_entry_callable<Source, Service, Functions>);
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	struct autocall_second_step {
 		template<injectable T, forwarded_source Source, service_definition Service = decltype(std::declval<T>().service)>
 			requires(
@@ -124,10 +124,10 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 }
 
 KANGARU5_EXPORT namespace kangaru {
-	template<v4_compat::service_definition Service>
-		requires(v4_compat::service_definition_has_autocall<Service>)
-	struct second_step_init<v4_compat::service_adapter<Service>> {
-		using type = v4_compat::autocall_second_step;
+	template<compat::service_definition Service>
+		requires(compat::service_definition_has_autocall<Service>)
+	struct second_step_init<compat::service_adapter<Service>> {
+		using type = compat::autocall_second_step;
 	};
 }
 

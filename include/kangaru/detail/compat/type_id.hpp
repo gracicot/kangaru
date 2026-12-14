@@ -7,7 +7,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	using type_id_t = kangaru::type_id;
 	
 	template<typename T>

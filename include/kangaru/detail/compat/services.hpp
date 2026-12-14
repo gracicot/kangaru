@@ -17,7 +17,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	template<typename Type>
 	struct generic_service {
 		constexpr generic_service() : empty{} {}
@@ -100,7 +100,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 	using dependency = std::tuple<Args...>;
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename Type>
 	struct basic_service_base : kgr::generic_service<Type> {
 		using kgr::generic_service<Type>::generic_service;
@@ -125,7 +125,7 @@ namespace kangaru::v4_compat::detail {
 	};
 } // namespace detail
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	template<typename Type, typename Deps = dependency<>>
 	struct single_service : detail::basic_service<Type, Deps>, single {
 		using detail::basic_service<Type, Deps>::basic_service;

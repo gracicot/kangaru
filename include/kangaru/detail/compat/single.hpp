@@ -9,7 +9,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	// TODO: Place this one in the right header
 	struct in_place_t {} constexpr inline in_place{};
 	
@@ -38,7 +38,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 }
 
 // TODO: Private details
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<service_definition>
 	struct parent_types_or_empty {
 		using type = kangaru::override_type_list<>;

@@ -11,7 +11,7 @@
 
 #include "../define.hpp"
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<reference Function, reference... Args>
 	struct inject_with_additional_args_function_impl {
 		Function function;
@@ -109,7 +109,7 @@ namespace kangaru::v4_compat::detail {
 		callable_with_deducers<F, detail::expand<Deducer, S>...>;
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<source Source, template<source_ref> typename Deducer, std::size_t max>
 	struct basic_service_injector {
 		explicit constexpr basic_service_injector(Source source) : source(std::move(source)) {}

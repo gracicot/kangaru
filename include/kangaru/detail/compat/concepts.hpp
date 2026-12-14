@@ -9,7 +9,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<typename T>
 	concept service_definition = object<T> and not std::is_polymorphic_v<T> and requires(T source) {
 		{ source.forward() } -> different_from<void>;

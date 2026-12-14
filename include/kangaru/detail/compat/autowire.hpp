@@ -10,7 +10,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	// TODO: Can this be done with a placeholder source?
 	template<map_list Map>
 	struct autowire_placeholder_deducer {
@@ -38,7 +38,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	};
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename Function, map_list Map, std::size_t... S>
 	inline constexpr auto callable_clang_22_workaround =
 		callable<Function, expand<autowire_placeholder_deducer<Map>, S>...>;
@@ -79,7 +79,7 @@ namespace kangaru::v4_compat::detail {
 	using autowire_return_type_t = typename autowire_sequence<F, Map, max>::return_type;
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	// TODO: Better name
 	template<source Source, template<source_ref> typename Deducer, map_list Map, std::size_t max>
 	struct basic_autowire_injector {

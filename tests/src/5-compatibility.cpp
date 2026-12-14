@@ -37,7 +37,7 @@ auto service_map(service_3 const&) -> definition3;
 auto service_map(std::unique_ptr<service_4> const&) -> definition4;
 
 TEST_CASE("Compatibility layer allow to use v4 service", "[compatibility]") {
-	auto base = kangaru::v4_compat::make_compat_container_base();
+	auto base = kangaru::compat::make_compat_container_base();
 	
 	auto container = kangaru::container{base};
 	kangaru::provide<std::shared_ptr<service_1>>(container);

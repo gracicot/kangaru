@@ -28,12 +28,12 @@ module;
 // TODO: Remove uses of detail
 #include <kangaru/detail/utility.hpp>
 
-export module kangaru.v4_compat;
+export module kangaru.compat;
 
 import kangaru;
 
 #define KANGARU5_MODULES
 
 extern "C++" {
-	#include "kangaru/v4_compat.hpp"
+	#include "kangaru/compat.hpp"
 }

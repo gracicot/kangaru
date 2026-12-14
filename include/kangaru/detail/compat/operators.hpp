@@ -14,7 +14,7 @@
 
 #include "../define.hpp"
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	inline constexpr auto dereference(forwarded_object auto&& c) -> auto& {
 		return c;
 	}
@@ -143,7 +143,7 @@ namespace kangaru::v4_compat::detail {
 	};
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	using invoker = detail::basic_invoker<container*>;
 	
 	template<map_list Map>

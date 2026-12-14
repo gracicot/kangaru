@@ -13,7 +13,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<template<typename> typename Mapping, map_list Map = kgr::map<>>
 	struct container_mapping_with_service_map {
 	private:
@@ -26,7 +26,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 				and std::same_as<T, kgr::service_type<kgr::mapped_service_t<T, Map>>>
 			)
 		struct mapping<T> {
-			using type = v4_compat::service_adapter<kgr::mapped_service_t<T, Map>>;
+			using type = compat::service_adapter<kgr::mapped_service_t<T, Map>>;
 		};
 		
 		template<injectable T>
@@ -112,7 +112,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	};
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<template<typename> typename Mapping, std::size_t max, typename... Lambdas, forwarded_source Source, construction Construction>
 	auto make_container_base_impl(Source&& source, Construction const& construction) {
 		using mapping = container_lambda_mapping<Mapping, deduced_source_type<Source>, max, Lambdas...>;
@@ -123,7 +123,7 @@ namespace kangaru::v4_compat::detail {
 	}
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<injectable Type>
 	struct intrinsic_service {
 		explicit constexpr intrinsic_service(kgr::in_place_t, Type object) : object{std::move(object)} {}
@@ -158,7 +158,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	};
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<
 		map_list Map = kgr::map<>,
 		std::size_t max = 8,

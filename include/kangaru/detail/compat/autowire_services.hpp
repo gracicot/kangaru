@@ -15,7 +15,7 @@
 
 #include "../define.hpp"
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<template<typename, typename> typename, template<typename> typename, typename, std::size_t>
 	struct autowire_map;
 	
@@ -35,7 +35,7 @@ namespace kangaru::v4_compat::detail {
 	using unwrap_pointer_t = std::decay_t<decltype(*std::declval<T>())>;
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	template<in_place_constructible Type, map_list Map, std::size_t max_dependencies>
 	struct service<Type, detail::autowire_tag<Map, max_dependencies>> : generic_service<Type> {
 		template<forwarded_source Source, typename... Args>

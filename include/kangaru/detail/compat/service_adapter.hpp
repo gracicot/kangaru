@@ -16,7 +16,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	struct autocall_second_step;
 	
 	template<service_definition Service>
@@ -88,7 +88,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	}
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename T>
 	struct service_adapter_type {};
 	
@@ -102,13 +102,13 @@ namespace kangaru::v4_compat::detail {
 }
 
 KANGARU5_EXPORT namespace kangaru {
-	template<v4_compat::service_definition Service>
+	template<compat::service_definition Service>
 		requires(
 			    requires{ typename Service::parent_types; }
-			and requires{ typename v4_compat::detail::override_wrap_service_t<typename Service::parent_types, v4_compat::service_adapter>; }
+			and requires{ typename compat::detail::override_wrap_service_t<typename Service::parent_types, compat::service_adapter>; }
 		)
-	struct overrides_in_cache<v4_compat::service_adapter<Service>> {
-		using type = typename v4_compat::detail::override_wrap_service_t<typename Service::parent_types, v4_compat::service_adapter>;
+	struct overrides_in_cache<compat::service_adapter<Service>> {
+		using type = typename compat::detail::override_wrap_service_t<typename Service::parent_types, compat::service_adapter>;
 	};
 }
 

@@ -9,7 +9,7 @@
 #include "../define.hpp"
 
 // TODO: Remove references to unexported symbols
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	using kangaru::detail::call_result_t;
 	using kangaru::detail::expand;
 	using kangaru::detail::forward_like_t;
@@ -18,7 +18,7 @@ namespace kangaru::v4_compat::detail {
 	using kangaru::detail::unimplemented_noreturn;
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename T, template<typename> typename Wrapper>
 	struct override_wrap_service {
 		using type = kangaru::override_type_list<>;

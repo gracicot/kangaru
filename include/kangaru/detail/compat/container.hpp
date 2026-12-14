@@ -19,11 +19,11 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	struct container;
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	struct cached_source {
 	private:
 		template<injectable T>
@@ -265,7 +265,7 @@ namespace kangaru::v4_compat::detail {
 	}
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	struct container_service;
 	template<typename Pred>
 	struct filtered_fork_service;
@@ -551,7 +551,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 	using fork_service = filtered_fork_service<all>;
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<typename Type>
 	concept container_service_like =
 		    service_definition<Type>

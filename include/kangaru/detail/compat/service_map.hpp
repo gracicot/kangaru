@@ -13,7 +13,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	template<typename M = void>
 	struct map_t {};
 	
@@ -21,7 +21,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 	struct map {};
 }
 
-namespace kangaru::v4_compat::detail::service_map_private {
+namespace kangaru::compat::detail::service_map_private {
 	auto service_map(auto&&) requires false;
 	
 	template<typename T>
@@ -223,7 +223,7 @@ namespace kangaru::v4_compat::detail::service_map_private {
 	using lookup_map_t = typename lookup_map<T, Map>::type;
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<typename T>
 	concept map_list = detail::is_specialisation_of_v<kgr::map, T>;
 	

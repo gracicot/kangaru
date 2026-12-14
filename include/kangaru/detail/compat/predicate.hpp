@@ -6,7 +6,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	struct all {
 		constexpr inline bool operator()(type_id_t) const noexcept {
 			return true;

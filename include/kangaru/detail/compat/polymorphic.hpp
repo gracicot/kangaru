@@ -14,7 +14,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<typename Service>
 	struct polymorphic_service_adapter : any_source_of_ref<kgr::service_type<Service>> {
 		using any_source_of_ref<kgr::service_type<Service>>::any_source_of_ref;
@@ -52,7 +52,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		
 		template<kangaru::source S, injectable P>
 		friend auto attribute(overrides_in_cache<with_polymorphic_service_cast<S, P>>)
-			-> v4_compat::detail::override_wrap_service_t<v4_compat::detail::override_wrap_service_t<overrides_in_cache_t<S>, detail::service_adapter_type_t>, polymorphic_service_adapter>;
+			-> compat::detail::override_wrap_service_t<compat::detail::override_wrap_service_t<overrides_in_cache_t<S>, detail::service_adapter_type_t>, polymorphic_service_adapter>;
 		
 		template<kangaru::source S, injectable P>
 		friend auto attribute(second_step_init<with_polymorphic_service_cast<S, P>>)

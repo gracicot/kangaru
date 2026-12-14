@@ -13,7 +13,7 @@
 
 #include "../define.hpp"
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename T, typename... Args>
 	concept service_construct_callable = requires(Args&&... args) {
 		{ T::construct(KANGARU5_FWD(args)...) } -> different_from<void>;

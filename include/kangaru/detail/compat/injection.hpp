@@ -11,7 +11,7 @@
 
 #include "../define.hpp"
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename T>
 	using source_wrapper_for = detail::conditional_t<
 		std::derived_from<T, kgr::single>,
@@ -27,7 +27,7 @@ namespace kangaru::v4_compat::detail {
 	>;
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat {
+KANGARU5_EXPORT namespace kangaru::compat {
 	template<service_definition Service>
 	struct injected_construct_parameter {
 		detail::source_wrapper_for<Service> service;
@@ -42,7 +42,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	};
 }
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	template<service_definition Service>
 	using inject_t = injected_construct_parameter<Service>;
 	
@@ -57,7 +57,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
 	using inject_result = std::tuple<detail::remove_rvalue_reference_t<Ts>...>;
 }
 
-namespace kangaru::v4_compat::detail {
+namespace kangaru::compat::detail {
 	template<typename T>
 	struct injected_construct_parameter_type {};
 	

@@ -48,26 +48,26 @@ PUBLIC FILE_SET HEADERS
 	FILES
 		include/kangaru/kangaru.hpp
 		include/kangaru/v4_compat.hpp
-		include/kangaru/detail/v4_compat/autocall.hpp
-		include/kangaru/detail/v4_compat/autowire.hpp
-		include/kangaru/detail/v4_compat/autowire_services.hpp
-		include/kangaru/detail/v4_compat/concepts.hpp
-		include/kangaru/detail/v4_compat/construct_function.hpp
-		include/kangaru/detail/v4_compat/container.hpp
-		include/kangaru/detail/v4_compat/container_base.hpp
-		include/kangaru/detail/v4_compat/exceptions.hpp
-		include/kangaru/detail/v4_compat/injection.hpp
-		include/kangaru/detail/v4_compat/injector.hpp
-		include/kangaru/detail/v4_compat/operators.hpp
-		include/kangaru/detail/v4_compat/optional.hpp
-		include/kangaru/detail/v4_compat/polymorphic.hpp
-		include/kangaru/detail/v4_compat/predicate.hpp
-		include/kangaru/detail/v4_compat/service_adapter.hpp
-		include/kangaru/detail/v4_compat/service_map.hpp
-		include/kangaru/detail/v4_compat/services.hpp
-		include/kangaru/detail/v4_compat/single.hpp
-		include/kangaru/detail/v4_compat/type_id.hpp
-		include/kangaru/detail/v4_compat/utility.hpp
+		include/kangaru/detail/compat/autocall.hpp
+		include/kangaru/detail/compat/autowire.hpp
+		include/kangaru/detail/compat/autowire_services.hpp
+		include/kangaru/detail/compat/concepts.hpp
+		include/kangaru/detail/compat/construct_function.hpp
+		include/kangaru/detail/compat/container.hpp
+		include/kangaru/detail/compat/container_base.hpp
+		include/kangaru/detail/compat/exceptions.hpp
+		include/kangaru/detail/compat/injection.hpp
+		include/kangaru/detail/compat/injector.hpp
+		include/kangaru/detail/compat/operators.hpp
+		include/kangaru/detail/compat/optional.hpp
+		include/kangaru/detail/compat/polymorphic.hpp
+		include/kangaru/detail/compat/predicate.hpp
+		include/kangaru/detail/compat/service_adapter.hpp
+		include/kangaru/detail/compat/service_map.hpp
+		include/kangaru/detail/compat/services.hpp
+		include/kangaru/detail/compat/single.hpp
+		include/kangaru/detail/compat/type_id.hpp
+		include/kangaru/detail/compat/utility.hpp
 		include/kangaru/detail/tl/optional.hpp
 		include/kangaru/detail/allocator.hpp
 		include/kangaru/detail/attributes.hpp

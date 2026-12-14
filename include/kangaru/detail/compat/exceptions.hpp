@@ -7,7 +7,7 @@
 
 #include "../define.hpp"
 
-KANGARU5_EXPORT namespace kangaru::v4_compat::kgr {
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	struct service_not_found : exception {};
 	
 	struct supplied_not_found : service_not_found {

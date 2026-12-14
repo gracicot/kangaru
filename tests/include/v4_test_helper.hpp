@@ -3,7 +3,7 @@
 #include <kangaru/kangaru.hpp>
 #include <kangaru/v4_compat.hpp>
 
-namespace kangaru::v4_compat::kgr::detail {
+namespace kangaru::compat::kgr::detail {
 	template<typename F, typename... Args>
 	struct is_callable {
 		static constexpr auto value = kangaru::callable<F, Args...>;
@@ -37,7 +37,7 @@ namespace kangaru::v4_compat::kgr::detail {
 	
 	template<typename Service>
 	struct is_service {
-		static constexpr auto value = kangaru::v4_compat::service_definition<Service>;
+		static constexpr auto value = kangaru::compat::service_definition<Service>;
 	};
 	
 	template<typename Service>
@@ -47,7 +47,7 @@ namespace kangaru::v4_compat::kgr::detail {
 	
 	template<typename Service, typename F>
 	struct is_valid_autocall_function {
-		static constexpr auto value = kangaru::v4_compat::detail::autocall_entry_callable<kgr::container&, Service, F>;
+		static constexpr auto value = kangaru::compat::detail::autocall_entry_callable<kgr::container&, Service, F>;
 	};
 	
 	template<typename Map, typename Service>

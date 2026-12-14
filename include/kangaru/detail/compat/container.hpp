@@ -24,6 +24,20 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 }
 
 namespace kangaru::compat::detail {
+	template<service_definition Service>
+	struct default_or_service {
+		using type = Service;
+	};
+	
+	template<service_definition Service>
+		requires(requires{ typename Service::default_service; })
+	struct default_or_service<Service> {
+		using type = typename Service::default_service;
+	};
+	
+	template<service_definition Service>
+	using default_or_service_t = typename default_or_service<Service>::type;
+	
 	struct cached_source {
 	private:
 		template<injectable T>

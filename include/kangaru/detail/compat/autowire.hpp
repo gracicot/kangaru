@@ -11,31 +11,16 @@
 #include "../define.hpp"
 
 KANGARU5_EXPORT namespace kangaru::compat {
-	// TODO: Can this be done with a placeholder source?
 	template<map_list Map>
-	struct autowire_placeholder_deducer {
-		using is_deducer = kangaru_strict_deducer_tag;
-		
-		template<weak_deducible T>
-			requires(injectable<T> and map_exists_for<T, Map>)
-		operator T ();
-		
-		template<weak_deducible T>
-			requires(injectable<T&> and map_exists_for<T&, Map>)
-		operator T& () const;
-		
-		template<weak_deducible T>
-			requires(injectable<T const&> and map_exists_for<T const&, Map>)
-		operator T const& () const;
-		
-		template<weak_deducible T>
-			requires(injectable<T&&> and map_exists_for<T&&, Map>)
-		operator T&& () const;
-		
-		template<weak_deducible T>
-			requires(injectable<T const&&> and map_exists_for<T const&&, Map>)
-		operator T const&& () const;
+	struct placeholder_mapped_service_source {
+		template<injectable T> requires(map_exists_for<T, Map>)
+		constexpr auto provide() const -> T {
+			detail::unimplemented_noreturn();
+		}
 	};
+	
+	template<map_list Map>
+	using autowire_placeholder_deducer = strict_deducer<placeholder_mapped_service_source<Map> const&>;
 }
 
 namespace kangaru::compat::detail {
@@ -80,14 +65,13 @@ namespace kangaru::compat::detail {
 }
 
 KANGARU5_EXPORT namespace kangaru::compat {
-	// TODO: Better name
 	template<source Source, template<source_ref> typename Deducer, map_list Map, std::size_t max>
-	struct basic_autowire_injector {
-		explicit constexpr basic_autowire_injector(Source source) : source(std::move(source)) {}
+	struct basic_mapped_service_injector {
+		explicit constexpr basic_mapped_service_injector(Source source) : source(std::move(source)) {}
 		
 		template<allows_construction_of<Source> S>
 			requires(not std::same_as<std::remove_cvref_t<S>, Source>)
-		explicit constexpr basic_autowire_injector(S&& source) : source(KANGARU5_FWD(source)) {}
+		explicit constexpr basic_mapped_service_injector(S&& source) : source(KANGARU5_FWD(source)) {}
 		
 		
 		template<typename F, typename..., typename Seq = detail::autowire_sequence_t<F, Map, max>>
@@ -121,28 +105,28 @@ KANGARU5_EXPORT namespace kangaru::compat {
 	};
 	
 	template<template<typename> typename Deducer, map_list Map, std::size_t max>
-	struct make_basic_autowire_injector_function {
+	struct make_basic_mapped_service_injector_function {
 		template<forwarded_source Source>
-		inline constexpr auto operator()(Source&& source) const -> basic_autowire_injector<deduced_source_type<Source>, Deducer, Map, max> {
-			return basic_autowire_injector<deduced_source_type<Source>, Deducer, Map, max>{
+		inline constexpr auto operator()(Source&& source) const -> basic_mapped_service_injector<deduced_source_type<Source>, Deducer, Map, max> {
+			return basic_mapped_service_injector<deduced_source_type<Source>, Deducer, Map, max>{
 				KANGARU5_FWD(source)
 			};
 		}
 	};
 	
 	template<template<typename> typename Deducer, map_list Map, std::size_t max>
-	inline constexpr auto make_basic_autowire_injector = make_basic_autowire_injector_function<Deducer, Map, max>{};
+	inline constexpr auto make_basic_mapped_service_injector = make_basic_mapped_service_injector_function<Deducer, Map, max>{};
 	
-	using make_fast_autowire_injector_function = make_basic_autowire_injector_function<basic_deducer, kgr::map<>, 4>;
-	using make_autowire_injector_function = make_basic_autowire_injector_function<basic_deducer, kgr::map<>, 8>;
-	using make_slow_autowire_injector_function = make_basic_autowire_injector_function<basic_deducer, kgr::map<>, 16>;
-	using make_optional_autowire_injector_function = make_basic_autowire_injector_function<basic_deducer, kgr::map<>, 1>;
+	using make_fast_mapped_service_injector_function = make_basic_mapped_service_injector_function<basic_deducer, kgr::map<>, 4>;
+	using make_mapped_service_injector_function = make_basic_mapped_service_injector_function<basic_deducer, kgr::map<>, 8>;
+	using make_slow_mapped_service_injector_function = make_basic_mapped_service_injector_function<basic_deducer, kgr::map<>, 16>;
+	using make_optional_mapped_service_injector_function = make_basic_mapped_service_injector_function<basic_deducer, kgr::map<>, 1>;
 	
 	// TODO: Better names than slow and fast
-	inline constexpr auto make_fast_autowire_injector = make_fast_autowire_injector_function{};
-	inline constexpr auto make_autowire_injector = make_autowire_injector_function{};
-	inline constexpr auto make_slow_autowire_injector = make_slow_autowire_injector_function{};
-	inline constexpr auto make_optional_autowire_injector = make_optional_autowire_injector_function{};
+	inline constexpr auto make_fast_mapped_service_injector = make_fast_mapped_service_injector_function{};
+	inline constexpr auto make_mapped_service_injector = make_mapped_service_injector_function{};
+	inline constexpr auto make_slow_mapped_service_injector = make_slow_mapped_service_injector_function{};
+	inline constexpr auto make_optional_mapped_service_injector = make_optional_mapped_service_injector_function{};
 }
 
 #include "../undef.hpp"

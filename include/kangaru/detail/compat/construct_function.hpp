@@ -13,6 +13,10 @@
 
 #include "../define.hpp"
 
+KANGARU5_EXPORT namespace kangaru::compat::kgr {
+	struct in_place_t {} constexpr inline in_place{};
+}
+
 namespace kangaru::compat::detail {
 	template<typename T, typename... Args>
 	concept service_construct_callable = requires(Args&&... args) {

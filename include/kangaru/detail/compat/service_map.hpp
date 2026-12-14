@@ -43,8 +43,10 @@ namespace kangaru::compat::detail::service_map_private {
 	using constify_t = typename constify<T>::type;
 	
 	template<injectable T>
-	struct exact_placeholder_source {
-		auto provide() const -> T;
+	struct placeholder_source_of {
+		auto provide() const -> T {
+			detail::unimplemented_noreturn();
+		}
 	};
 	
 	template<template<typename...> typename TT>
@@ -94,19 +96,19 @@ namespace kangaru::compat::detail::service_map_private {
 	
 	template<typename T>
 	using ref_mutable_service_map_deducer = filtered_value_category_deducer<
-		basic_deducer<exact_placeholder_source<T>&>,
+		basic_deducer<placeholder_source_of<T>&>,
 		reference_kind::lvalue_reference_and_rvalue_reference
 	>;
 	
 	template<typename T>
 	using ref_const_service_map_deducer = filtered_value_category_deducer<
-		basic_deducer<exact_placeholder_source<constify_t<T>>&>,
+		basic_deducer<placeholder_source_of<constify_t<T>>&>,
 		reference_kind::lvalue_const_reference_and_rvalue_const_reference
 	>;
 	
 	template<typename T>
 	using prvalue_service_map_deducer = filtered_value_category_deducer<
-		basic_deducer<exact_placeholder_source<T>&>,
+		basic_deducer<placeholder_source_of<T>&>,
 		reference_kind::none
 	>;
 	

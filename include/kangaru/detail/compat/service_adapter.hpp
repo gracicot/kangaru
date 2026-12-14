@@ -16,6 +16,22 @@
 
 #include "../define.hpp"
 
+namespace kangaru::compat::detail {
+	template<service_definition>
+	struct parent_types_or_empty {
+		using type = kangaru::override_type_list<>;
+	};
+	
+	template<service_definition Service>
+		requires(requires{ typename Service::parent_types; })
+	struct parent_types_or_empty<Service> {
+		using type = typename Service::parent_types;
+	};
+	
+	template<service_definition T>
+	using parent_types_or_empty_t = typename parent_types_or_empty<T>::type;
+}
+
 KANGARU5_EXPORT namespace kangaru::compat {
 	struct autocall_second_step;
 	

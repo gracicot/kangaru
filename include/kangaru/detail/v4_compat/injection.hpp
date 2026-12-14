@@ -70,38 +70,6 @@ namespace kangaru::v4_compat::detail {
 	using injected_construct_parameter_type_t = typename injected_construct_parameter_type<Service>::type;
 }
 
-namespace kangaru::v4_compat::detail {
-	// TODO: Remove
-	template<source Source>
-	struct with_v4_injection {
-		Source source;
-		
-		template<injectable T, forwarded<with_v4_injection> Self>
-			requires(std::derived_from<injected_construct_parameter_type_t<T>, kgr::single> and wrapping_source_of<Self, polymorphic_service_adapter<injected_construct_parameter_type_t<T>>>)
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
-			return T(
-				kangaru::provide<kgr::service_type<injected_construct_parameter_type_t<T>>>(
-					kangaru::provide<polymorphic_service_adapter<injected_construct_parameter_type_t<T>>>(KANGARU5_FWD(source).source)
-				)
-			);
-		}
-		
-		template<injectable T, forwarded<with_v4_injection> Self>
-			requires(not std::derived_from<injected_construct_parameter_type_t<T>, kgr::single> and wrapping_source_of<Self, service_adapter<injected_construct_parameter_type_t<T>>>)
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
-			return T(
-				kangaru::provide<service_adapter<injected_construct_parameter_type_t<T>>>(KANGARU5_FWD(source).source)
-			);
-		}
-		
-		template<injectable T, forwarded<with_v4_injection> Self>
-			requires(not requires{ typename injected_construct_parameter_type_t<T>; } and wrapping_source_of<Self, T>)
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
-			return kangaru::provide<T>(KANGARU5_FWD(source).source);
-		}
-	};
-}
-
 #include "../undef.hpp"
 
 #endif // KANGARU5_DETAIL_COMPATIBILITY_V4_CONSTRUCT_INJECTION_HPP

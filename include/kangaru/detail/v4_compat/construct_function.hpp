@@ -15,7 +15,7 @@
 
 namespace kangaru::v4_compat::detail {
 	template<typename T, typename... Args>
-	concept v4_source_construct_callable = requires(Args&&... args) {
+	concept service_construct_callable = requires(Args&&... args) {
 		{ T::construct(KANGARU5_FWD(args)...) } -> different_from<void>;
 	};
 	
@@ -48,7 +48,7 @@ namespace kangaru::v4_compat::detail {
 	
 	template<unqualified_object T, typename... Args>
 		requires(constructible_with_construct_result<T, construct_result_t<T, Args&&...>>)
-	constexpr auto v4_constructor(Args&&... args) -> T {
+	constexpr auto service_constructor(Args&&... args) -> T {
 		auto injected = T::construct(KANGARU5_FWD(args)...);
 		
 		return std::apply([]<typename... A>(A&&... a) -> T {
@@ -58,7 +58,7 @@ namespace kangaru::v4_compat::detail {
 	
 	template<unqualified_object T, typename... Args>
 		requires(constructible_via_emplace_only<T, construct_result_t<T, Args&&...>>)
-	constexpr auto v4_constructor_emplace(T& service, Args&&... args) -> void {
+	constexpr auto service_constructor_emplace(T& service, Args&&... args) -> void {
 		auto injected = T::construct(KANGARU5_FWD(args)...);
 		
 		std::apply([&service]<typename... A>(A&&... a) -> void {

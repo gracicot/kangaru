@@ -15,7 +15,7 @@
 
 KANGARU5_EXPORT namespace kangaru::v4_compat {
 	template<template<typename> typename Mapping, map_list Map = kgr::map<>>
-	struct container_mapping_with_v4_service_map {
+	struct container_mapping_with_service_map {
 	private:
 		template<injectable T>
 		struct mapping {};
@@ -168,7 +168,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		reflectable_function<max>... Lambdas
 	> requires(not reflectable_function<Source, max>)
 	inline constexpr auto make_compat_container_base(MakeInjector make_injector, Source&& source, Lambdas&&... lambdas) {
-		return detail::make_container_base_impl<container_mapping_with_v4_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
+		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
 			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(
 				KANGARU5_FWD(source)
 			),
@@ -232,7 +232,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		Source&& source,
 		Lambdas&&... lambdas
 	) {
-		return detail::make_container_base_impl<container_mapping_with_v4_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
+		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
 			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(with_alternative{
 				KANGARU5_FWD(source),
 				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(KANGARU5_FWD(source_if_not_found))
@@ -317,7 +317,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	
 	template<map_list Map = kgr::map<>, template<typename> typename Mapping = default_source_mapping>
 	inline constexpr auto make_compat_container_base(allow_assume_cached_t) {
-		return detail::make_container_base_impl<container_mapping_with_v4_service_map<Mapping, Map>::template source_for, 0>(
+		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, 0>(
 			KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(throw_if_not_found{}),
 			construction_with_alternative{
 				mapped_service_construction<Map>{},

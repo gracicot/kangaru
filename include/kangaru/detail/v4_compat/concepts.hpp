@@ -14,12 +14,6 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 	concept service_definition = object<T> and not std::is_polymorphic_v<T> and requires(T source) {
 		{ source.forward() } -> different_from<void>;
 	};
-	
-	template<typename Service>
-	concept service_definition_has_autocall = requires{
-		typename Service::autocall_functions;
-		typename Service::map;
-	};
 }
 
 #include "../undef.hpp"

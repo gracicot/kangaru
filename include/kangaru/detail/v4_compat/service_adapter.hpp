@@ -5,6 +5,7 @@
 #include "exceptions.hpp"
 #include "utility.hpp"
 #include "single.hpp"
+#include "concepts.hpp"
 
 #ifndef KANGARU5_MODULES
 #include "../concepts.hpp"
@@ -18,7 +19,7 @@
 KANGARU5_EXPORT namespace kangaru::v4_compat {
 	struct autocall_second_step;
 	
-	template<typename Service>
+	template<service_definition Service>
 	struct service_adapter {
 		template<typename... Args>
 			requires(
@@ -26,7 +27,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 				and (... and not_self<Args, service_adapter>)
 				and detail::constructible_with_construct_result<Service, detail::construct_result_t<Service, Args&&...>>
 			)
-		explicit(sizeof...(Args) == 1) constexpr service_adapter(Args&&... args) : service(detail::v4_constructor<Service>(KANGARU5_FWD(args)...)) {}
+		explicit(sizeof...(Args) == 1) constexpr service_adapter(Args&&... args) : service(detail::service_constructor<Service>(KANGARU5_FWD(args)...)) {}
 		
 		template<typename... Args>
 			requires(
@@ -35,7 +36,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 				and detail::constructible_via_emplace_only<Service, detail::construct_result_t<Service, Args&&...>>
 			)
 		explicit(sizeof...(Args) == 1) constexpr service_adapter(Args&&... args) : service() {
-			detail::v4_constructor_emplace(service, KANGARU5_FWD(args)...);
+			detail::service_constructor_emplace(service, KANGARU5_FWD(args)...);
 		}
 		
 		template<injectable T, forwarded<service_adapter> Self>
@@ -63,10 +64,7 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		template<service_definition S>
 		friend auto attribute(overrides_in_cache<service_adapter<S>>) -> detail::parent_types_or_empty_t<S>;
 		
-		// TODO: Move to autocall.hpp
-		template<service_definition S>
-			requires(service_definition_has_autocall<S>)
-		friend auto attribute(second_step_init<service_adapter<S>>) -> autocall_second_step;
+		// autocall attribute defined in autocall.hpp
 	};
 	
 	template<source Source>

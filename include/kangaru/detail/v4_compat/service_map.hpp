@@ -237,27 +237,6 @@ KANGARU5_EXPORT namespace kangaru::v4_compat {
 		    injectable<T>
 		and map_list<Map>
 		and requires{ typename detail::service_map_private::lookup_map_t<T, Map>; };
-	
-	template<source Source, map_list Map>
-	struct with_service_map_lookup {
-		Source source;
-		
-		template<injectable T, forwarded<with_service_map_lookup> Self>
-			requires(
-				    not service_definition<T>
-				and requires{ typename kgr::mapped_service_t<T, Map>; }
-				and std::same_as<T, kgr::service_type<kgr::inject_t<kgr::mapped_service_t<T, Map>>>>
-				and wrapping_source_of<Self, kgr::inject_t<kgr::mapped_service_t<T, Map>>>
-			)
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
-			return kangaru::provide<injected_construct_parameter<kgr::mapped_service_t<T, Map>>>(KANGARU5_FWD(source).source).forward();
-		}
-	};
-	
-	template<map_list Map, forwarded_source Source>
-	inline constexpr auto make_source_with_service_map_lookup(Source&& source) {
-		return with_service_map_lookup<deduced_source_type<Source>, Map>{KANGARU5_FWD(source)};
-	}
 }
 
 #include "../undef.hpp"

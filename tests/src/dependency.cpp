@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include <kangaru/kangaru.hpp>
-#include <kangaru/v4_compat.hpp>
+#include <kangaru/compat.hpp>
 
 TEST_CASE("Injected singles are the same returned by the container", "[dependency]") {
 	struct Service1 {};

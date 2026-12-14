@@ -1,7 +1,7 @@
 #pragma once
 
 #include <kangaru/kangaru.hpp>
-#include <kangaru/v4_compat.hpp>
+#include <kangaru/compat.hpp>
 
 namespace kangaru::compat::kgr::detail {
 	template<typename F, typename... Args>

@@ -22,8 +22,8 @@ namespace kangaru::compat::detail {
 	template<typename T, typename... Args>
 	concept default_constructible_emplaceable =
 		    std::default_initializable<T>
-		and requires(T& v4source, Args&&... args) {
-			{ v4source.emplace(KANGARU5_FWD(args)...) } -> std::same_as<void>;
+		and requires(T& service, Args&&... args) {
+			{ service.emplace(KANGARU5_FWD(args)...) } -> std::same_as<void>;
 		};
 	
 	template<typename T, typename... Args>

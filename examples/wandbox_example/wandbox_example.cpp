@@ -1,5 +1,5 @@
 #include <kangaru/kangaru.hpp>
-#include <kangaru/v4_compat.hpp>
+#include <kangaru/compat.hpp>
 #include <iostream>
 
 // This macro is used as a shortcut to use kgr::Method. Won't be needed in C++17

@@ -1,5 +1,5 @@
 #include <kangaru/kangaru.hpp>
-#include <kangaru/v4_compat.hpp>
+#include <kangaru/compat.hpp>
 #include <array>
 #include <vector>
 #include <fmt/core.h>

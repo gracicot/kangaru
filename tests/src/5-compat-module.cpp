@@ -1,4 +1,4 @@
-import kangaru.v4_compat;
+import kangaru.compat;
 
 struct a {
 	friend auto service_map(a const&) -> kgr::autowire;

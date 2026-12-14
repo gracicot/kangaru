@@ -47,7 +47,7 @@ PUBLIC FILE_SET HEADERS
 		include
 	FILES
 		include/kangaru/kangaru.hpp
-		include/kangaru/v4_compat.hpp
+		include/kangaru/compat.hpp
 		include/kangaru/detail/compat/autocall.hpp
 		include/kangaru/detail/compat/autowire.hpp
 		include/kangaru/detail/compat/autowire_services.hpp
@@ -108,7 +108,7 @@ if(KANGARU_HAS_CPP_MODULES)
 		PUBLIC FILE_SET CXX_MODULES
 			FILES
 				src/kangaru.cpp
-				src/kangaru.v4_compat.cpp
+				src/kangaru.compat.cpp
 	)
 	target_compile_features(kangaru PUBLIC cxx_std_20)
 	target_compile_options(kangaru PUBLIC $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)

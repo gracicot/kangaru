@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include <kangaru/kangaru.hpp>
-#include <kangaru/v4_compat.hpp>
+#include <kangaru/compat.hpp>
 #include <fmt/core.h>
 
 #include "v4_test_helper.hpp"

@@ -54,7 +54,7 @@
       "hidden": true,
       "cacheVariables": {
         "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined",
-        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2 -fsanitize=address,undefined",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2",
         "CMAKE_CXX_FLAGS_RELEASE": "-O3"
       }
     },
@@ -62,7 +62,7 @@
       "name": "platform-macos",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0",
+        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined",
         "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2",
         "CMAKE_CXX_FLAGS_RELEASE": "-O3"
       }
@@ -74,7 +74,7 @@
         "CMAKE_CXX_FLAGS": "/sdl /guard:cf /utf-8 /diagnostics:caret /permissive- /volatile:iso /Zc:inline /Zc:preprocessor /Zc:enumTypes /Zc:lambda /Zc:__cplusplus /Zc:externConstexpr /Zc:throwingNew /EHsc",
         "CMAKE_EXE_LINKER_FLAGS": "/guard:cf",
         "CMAKE_CXX_FLAGS_DEBUG": "/DEBUG /Zi /fsanitize=address",
-        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/DEBUG /Zi /O2 /fsanitize=address",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/DEBUG /Zi /O2",
         "CMAKE_CXX_FLAGS_RELEASE": "/O2"
       }
     },
@@ -102,7 +102,7 @@
       "binaryDir": "${sourceDir}/build/ci-linux",
       "inherits": ["generator-single", "vcpkg", "ci", "platform-linux"],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
@@ -111,7 +111,7 @@
       "binaryDir": "${sourceDir}/build/ci-macos",
       "inherits": ["generator-single", "vcpkg", "ci", "platform-macos"],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
@@ -120,7 +120,7 @@
       "binaryDir": "${sourceDir}/build/ci-windows",
       "inherits": ["generator-single", "vcpkg", "ci", "platform-windows"],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     }
   ],

@@ -1,5 +1,5 @@
-#ifndef KANGARU5_COMPATIBILITY_V4_HPP
-#define KANGARU5_COMPATIBILITY_V4_HPP
+#ifndef KANGARU5_COMPAT_HPP
+#define KANGARU5_COMPAT_HPP
 
 #include "detail/compat/autocall.hpp"
 #include "detail/compat/autowire.hpp"
@@ -33,4 +33,4 @@ static_assert(std::same_as<kgr::container, kangaru::compat::kgr::container>);
 
 #include "detail/undef.hpp"
 
-#endif // KANGARU5_COMPATIBILITY_V4_HPP
+#endif // KANGARU5_COMPAT_HPP

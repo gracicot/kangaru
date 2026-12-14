@@ -1,5 +1,5 @@
-#ifndef KANGARU5_DETAIL_COMPATIBILITY_V4_SERVICES_HPP
-#define KANGARU5_DETAIL_COMPATIBILITY_V4_SERVICES_HPP
+#ifndef KANGARU5_DETAIL_COMPAT_SERVICES_HPP
+#define KANGARU5_DETAIL_COMPAT_SERVICES_HPP
 
 #include "single.hpp"
 #include "construct_function.hpp"
@@ -215,4 +215,4 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 
 #include "../undef.hpp"
 
-#endif // KANGARU5_DETAIL_COMPATIBILITY_V4_SERVICES_HPP
+#endif // KANGARU5_DETAIL_COMPAT_SERVICES_HPP

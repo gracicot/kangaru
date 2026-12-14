@@ -218,7 +218,7 @@ struct mapped_ref {
 };
 
 struct empty_inject {
-	friend auto operator==(empty_inject const& lhs, empty_inject const& rhs) -> bool {
+	friend auto operator==(empty_inject const&, empty_inject const&) -> bool {
 		return true;
 	}
 };
@@ -263,21 +263,21 @@ struct Catch::StringMaker<mapped_has_empty_injectable> {
 struct unmapped_has_empty_injectable {
 	empty_inject o;
 	
-	friend auto operator==(unmapped_has_empty_injectable const& lhs, unmapped_has_empty_injectable const& rhs) -> bool {
+	friend auto operator==(unmapped_has_empty_injectable const&, unmapped_has_empty_injectable const&) -> bool {
 		return true;
 	}
 };
 
 template<>
 struct Catch::StringMaker<unmapped_has_empty_injectable> {
-	static auto convert(unmapped_has_empty_injectable const& v) -> std::string {
+	static auto convert([[maybe_unused]] unmapped_has_empty_injectable const& value) -> std::string {
 		return "unmapped_has_empty_injectable{}";
 	}
 };
 
 template<>
 struct Catch::StringMaker<mapped_ref> {
-	static auto convert(mapped_ref const& v) -> std::string {
+	static auto convert([[maybe_unused]] mapped_ref const& value) -> std::string {
 		return "mapped_ref{}";
 	}
 };
@@ -330,7 +330,8 @@ struct base_container_reference_source_source {
 			kangaru::exhaustive_construction,
 			source_for
 		>{
-			kangaru::object_source{kangaru::reference_source{initial_value{42}}}
+			kangaru::object_source{kangaru::reference_source{initial_value{42}}},
+			kangaru::exhaustive_construction{},
 		};
 	}
 };

@@ -512,7 +512,7 @@ TEST_CASE("Deducer can deduce reference types", "[deducer]") {
 		auto injector_const_rvalue = kangaru::make_strict_simple_injector(source_by_rvalue_ref_const);
 		auto injector_lvalue = kangaru::make_strict_simple_injector(source_by_lvalue_ref);
 		
-		auto function_lvalue_const_ref = [](injected const& s) {};
+		auto function_lvalue_const_ref = [](injected const&) {};
 		
 		static_assert(not kangaru::callable<decltype(injector_rvalue), decltype(function_lvalue_const_ref)>);
 		static_assert(not kangaru::callable<decltype(injector_const_rvalue), decltype(function_lvalue_const_ref)>);
@@ -747,12 +747,6 @@ TEST_CASE("Deducer internals can detect value categories", "[deducer]") {
 			using constructor_0100_t = kangaru::constructor_function<type_0100>;
 			using constructor_1000_t = kangaru::constructor_function<type_1000>;
 			
-			auto constructor_0000 = constructor_0000_t{};
-			auto constructor_0001 = constructor_0001_t{};
-			auto constructor_0010 = constructor_0010_t{};
-			auto constructor_0100 = constructor_0100_t{};
-			auto constructor_1000 = constructor_1000_t{};
-			
 			CHECK((kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_0000_t, 0, 1>));
 			CHECK(not (kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_0001_t, 0, 1>));
 			CHECK(not (kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_0010_t, 0, 1>));
@@ -907,12 +901,6 @@ TEST_CASE("Deducer internals can detect value categories", "[deducer]") {
 			using constructor_agg_0100_t = kangaru::constructor_function<agg_0100>;
 			using constructor_agg_1000_t = kangaru::constructor_function<agg_1000>;
 			
-			auto constructor_agg_0000 = constructor_agg_0000_t{};
-			auto constructor_agg_0001 = constructor_agg_0001_t{};
-			auto constructor_agg_0010 = constructor_agg_0010_t{};
-			auto constructor_agg_0100 = constructor_agg_0100_t{};
-			auto constructor_agg_1000 = constructor_agg_1000_t{};
-			
 			CHECK((kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_agg_0000_t, 0, 1>));
 			CHECK(not (kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_agg_0001_t, 0, 1>));
 			CHECK(not (kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_agg_0010_t, 0, 1>));
@@ -947,12 +935,6 @@ TEST_CASE("Deducer internals can detect value categories", "[deducer]") {
 			using constructor_source_agg_0100_t = kangaru::constructor_function<kangaru::reference_source<agg_0100>>;
 			using constructor_source_agg_1000_t = kangaru::constructor_function<kangaru::reference_source<agg_1000>>;
 			
-			auto constructor_source_agg_0000 = constructor_source_agg_0000_t{};
-			auto constructor_source_agg_0001 = constructor_source_agg_0001_t{};
-			auto constructor_source_agg_0010 = constructor_source_agg_0010_t{};
-			auto constructor_source_agg_0100 = constructor_source_agg_0100_t{};
-			auto constructor_source_agg_1000 = constructor_source_agg_1000_t{};
-			
 			CHECK((kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_source_agg_0000_t, 0, 1>));
 			CHECK(not (kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_source_agg_0001_t, 0, 1>));
 			CHECK(not (kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_source_agg_0010_t, 0, 1>));
@@ -986,12 +968,6 @@ TEST_CASE("Deducer internals can detect value categories", "[deducer]") {
 			using constructor_level2_agg_0010_t = kangaru::constructor_function<level2_agg_0010>;
 			using constructor_level2_agg_0100_t = kangaru::constructor_function<level2_agg_0100>;
 			using constructor_level2_agg_1000_t = kangaru::constructor_function<level2_agg_1000>;
-			
-			auto constructor_level2_agg_0000 = constructor_level2_agg_0000_t{};
-			auto constructor_level2_agg_0001 = constructor_level2_agg_0001_t{};
-			auto constructor_level2_agg_0010 = constructor_level2_agg_0010_t{};
-			auto constructor_level2_agg_0100 = constructor_level2_agg_0100_t{};
-			auto constructor_level2_agg_1000 = constructor_level2_agg_1000_t{};
 			
 			CHECK(kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_level2_agg_0000_t, 0, 1>);
 			CHECK(kangaru::detail::deducer_private::function_nth_parameter_prvalue<constructor_level2_agg_0001_t, 0, 1>);

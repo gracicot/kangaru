@@ -440,6 +440,7 @@ private:
 		enable_if<detail::is_emplaceable<T, Args...>> = 0>
 	auto make_contained_service(detail::meta_list<Overrides...>, Args&&... args) -> detail::single_insertion_result_t<T> {
 		auto storage = source().emplace<T, Overrides...>(std::true_type{}, std::forward<Args>(args)...);
+		[[maybe_unused]]
 		auto& service = static_unwrap_single<T>(storage);
 		
 		return storage;

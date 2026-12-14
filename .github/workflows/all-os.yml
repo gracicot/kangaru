@@ -9,14 +9,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26, xcode-27]
-        xcode: ["26.4", "26.5", "26.6", "27.1", "27.2", "27.3"]
+        xcode: ["26.4", "26.5", "26.6", "27.1", "27.2"]
         exclude:
           - os: macos-26
             xcode: "27.1"
           - os: macos-26
             xcode: "27.2"
-          - os: macos-26
-            xcode: "27.3"
           - os: xcode-27
             xcode: "26.4"
           - os: xcode-27

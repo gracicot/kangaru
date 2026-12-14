@@ -102,13 +102,13 @@
     {
       "name": "dev-macos",
       "displayName": "macOS development",
-      "binaryDir": "${sourceDir}/build/dev-linux",
+      "binaryDir": "${sourceDir}/build/dev-macos",
       "inherits": ["generator-multi", "vcpkg", "dev", "platform-macos"]
     },
     {
       "name": "dev-windows",
       "displayName": "macOS development",
-      "binaryDir": "${sourceDir}/build/dev-linux",
+      "binaryDir": "${sourceDir}/build/dev-windows",
       "inherits": ["generator-multi", "vcpkg", "dev", "platform-windows"]
     },
     {

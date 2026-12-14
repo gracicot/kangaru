@@ -13,6 +13,18 @@
 #include "define.hpp"
 
 namespace kangaru::detail::incremental_source_private {
+	// Clang bug: Even if constructors are deleted, clang treats incremental sources as trivially copiable/relocatable.
+	// See https://github.com/llvm/llvm-project/issues/38398
+	// This class ensures that even if deleted, a copy or move would be non trivial.
+	struct non_trivial_copy_move_base {
+		constexpr non_trivial_copy_move_base() = default;
+		constexpr non_trivial_copy_move_base(non_trivial_copy_move_base const&) {}
+		constexpr non_trivial_copy_move_base(non_trivial_copy_move_base&&) {}
+		constexpr auto operator=(non_trivial_copy_move_base const&) -> non_trivial_copy_move_base& = default;
+		constexpr auto operator=(non_trivial_copy_move_base&&) -> non_trivial_copy_move_base& = default;
+		constexpr ~non_trivial_copy_move_base() {}
+	};
+	
 	template<typename Function, typename Context>
 	concept callable_incremental_source_initializer =
 		    source<Context>
@@ -44,7 +56,7 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<source... Constructed, function_object MakeSource, function_object... Next>
 		requires detail::incremental_source_private::incremental_source_complete_v<composed_source<Constructed...>, MakeSource, Next...>
-	struct incremental_source<composed_source<Constructed...>, MakeSource, Next...> {
+	struct incremental_source<composed_source<Constructed...>, MakeSource, Next...> : detail::incremental_source_private::non_trivial_copy_move_base {
 	private:
 		using source_t = detail::call_result_t<MakeSource, composed_source<Constructed...>>;
 		using constructed_t = composed_source<Constructed..., source_reference_wrapper<source_t>>;
@@ -83,7 +95,7 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<function_object MakeSource, function_object... Next>
 		requires detail::incremental_source_private::incremental_source_complete_v<composed_source<>, MakeSource, Next...>
-	struct incremental_source<MakeSource, Next...> {
+	struct incremental_source<MakeSource, Next...> : detail::incremental_source_private::non_trivial_copy_move_base {
 	private:
 		using source_t = detail::call_result_t<MakeSource, composed_source<>>;
 		using constructed_t = tied_source<source_t>;

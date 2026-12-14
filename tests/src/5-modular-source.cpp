@@ -93,20 +93,22 @@ TEST_CASE("Modular source can provide a type", "[modular]") {
 	}
 	
 	SECTION("With shared pointer polymorphic dependency") {
+		static constexpr auto value = 42.f;
 		auto source = kangaru::modular_source{
 			[] {
-				return kangaru::derived_reference_source<unmapped_abstract, unmapped_concrete>{42};
+				return kangaru::derived_reference_source<unmapped_abstract, unmapped_concrete>{value};
 			},
 			[](unmapped_abstract& dep) {
-				return kangaru::object_source<agg_unmapped_dependent_on<int>>{dep.value};
+				return kangaru::object_source<agg_unmapped_dependent_on<float>>{dep.value};
 			}
 		};
 		
 		static_assert(kangaru::source_of<decltype(source), unmapped_abstract&>);
 		static_assert(not kangaru::source_of<decltype(source), unmapped_concrete&>);
-		static_assert(kangaru::source_of<decltype(source), agg_unmapped_dependent_on<int>>);
+		static_assert(kangaru::source_of<decltype(source), agg_unmapped_dependent_on<float>>);
 		static_assert(not kangaru::source_of<decltype(source), int>);
-		CHECK(kangaru::provide<agg_unmapped_dependent_on<int>>(source).value == 42);
+		static_assert(not kangaru::source_of<decltype(source), float>);
+		CHECK(kangaru::provide<agg_unmapped_dependent_on<float>>(source).value == value);
 	}
 	
 	SECTION("With shared pointer dependency") {
@@ -126,20 +128,22 @@ TEST_CASE("Modular source can provide a type", "[modular]") {
 	}
 	
 	SECTION("With shared pointer polymorphic dependency") {
+		static constexpr auto value = 42.f;
 		auto source = kangaru::modular_source{
 			[] {
-				return kangaru::derived_shared_pointer_source<unmapped_abstract, unmapped_concrete>{42};
+				return kangaru::derived_shared_pointer_source<unmapped_abstract, unmapped_concrete>{value};
 			},
 			[](std::shared_ptr<unmapped_abstract> dep) {
-				return kangaru::object_source<agg_unmapped_dependent_on<int>>{dep->value};
+				return kangaru::object_source<agg_unmapped_dependent_on<float>>{dep->value};
 			}
 		};
 		
 		static_assert(kangaru::source_of<decltype(source), std::shared_ptr<unmapped_abstract>>);
 		static_assert(not kangaru::source_of<decltype(source), std::shared_ptr<unmapped_concrete>>);
-		static_assert(kangaru::source_of<decltype(source), agg_unmapped_dependent_on<int>>);
+		static_assert(kangaru::source_of<decltype(source), agg_unmapped_dependent_on<float>>);
 		static_assert(not kangaru::source_of<decltype(source), int>);
-		CHECK(kangaru::provide<agg_unmapped_dependent_on<int>>(source).value == 42);
+		static_assert(not kangaru::source_of<decltype(source), float>);
+		CHECK(kangaru::provide<agg_unmapped_dependent_on<float>>(source).value == value);
 	}
 	
 	SECTION("With base source") {
@@ -270,14 +274,12 @@ TEST_CASE("Modular source can provide a type", "[modular]") {
 	}
 	
 	SECTION("Using in-place factory function empty") {
-		auto in_place_source = kangaru::make_modular_source_in_place();
-		auto source = kangaru::in_place_construct_result_t<decltype(in_place_source)>{std::move(in_place_source)};
+		auto source = kangaru::materialize_in_place(kangaru::make_modular_source_in_place());
 		static_assert(std::same_as<kangaru::modular_source<>, decltype(source)>);
 	}
 	
 	SECTION("Using in-place factory function source only") {
-		auto in_place_source = kangaru::make_modular_source_in_place(kangaru::object_source{42});
-		auto source = kangaru::in_place_construct_result_t<decltype(in_place_source)>{std::move(in_place_source)};
+		auto source = kangaru::materialize_in_place(kangaru::make_modular_source_in_place(kangaru::object_source{42}));
 		static_assert(
 			std::same_as<
 				kangaru::modular_source<kangaru::exhaustive_construction, kangaru::object_source<int>>,

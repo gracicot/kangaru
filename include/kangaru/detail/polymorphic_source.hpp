@@ -33,8 +33,9 @@ namespace kangaru::detail::polymorphic_source_private {
 		using provide_function_ptr = detail::function_pointer_t<auto(void*) -> T>;
 		
 		struct vtable_t {
+			KANGARU5_NO_UNIQUE_ADDRESS
 			std::tuple<provide_function_ptr<Types>...> provide;
-			auto(*destroy)(void const*) -> void;
+			auto(*destroy)(void const*) -> void = nullptr;
 			
 			template<kangaru::source Source>
 			static consteval auto init_for() -> vtable_t {

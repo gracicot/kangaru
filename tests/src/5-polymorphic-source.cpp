@@ -198,6 +198,8 @@ TEST_CASE("any_source_of type erase sources", "[any_source_of]") {
 TEST_CASE("any_source_of_ref type erase non owned sources", "[any_source_of]") {
 	SECTION("Wraps none") {
 		auto s = kangaru::none_source{};
+
+		[[maybe_unused]]
 		auto source1 = kangaru::any_source_of_ref<>{s};
 	}
 	
@@ -231,7 +233,7 @@ TEST_CASE("any_source_of_ref type erase non owned sources", "[any_source_of]") {
 		source = s2;
 		CHECK(kangaru::provide<int>(source) == 1);
 		
-		// any_source_of_ref has reference semantics, the value category of the wrapper don't change the evaluation
+		// any_source_of_ref hasfs reference semantics, the value category of the wrapper don't change the evaluation
 		CHECK(kangaru::provide<int>(std::move(source)) == 1);
 	}
 	

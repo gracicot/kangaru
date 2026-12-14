@@ -63,7 +63,7 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<forwarded<with_filter> Original, forwarded_source NewSource>
-		static constexpr auto rebind(Original&& original, NewSource&& new_source)
+		static constexpr auto rebind([[maybe_unused]] Original&& original, NewSource&& new_source)
 			-> with_filter<deduced_source_type<NewSource>, Types...>
 		{
 			return with_filter<deduced_source_type<NewSource>, Types...>{
@@ -110,7 +110,7 @@ KANGARU5_EXPORT namespace kangaru {
 		Source source;
 		
 		template<forwarded<with_passthrough> Original, forwarded_source NewSource>
-		static constexpr auto rebind(Original&& original, NewSource&& new_source)
+		static constexpr auto rebind([[maybe_unused]] Original&& original, NewSource&& new_source)
 			-> with_passthrough<level, deduced_source_type<NewSource>>
 		{
 			return with_passthrough<level, deduced_source_type<NewSource>>{

@@ -632,7 +632,9 @@ KANGARU5_EXPORT namespace kangaru {
 	struct exclude_deducer<prvalue_detector_deducer, Exclude...> {
 		using is_deducer = typename prvalue_detector_deducer::is_deducer;
 		
-		explicit constexpr exclude_deducer(std::same_as<prvalue_detector_deducer> auto deducer) noexcept {}
+		explicit constexpr exclude_deducer(
+			[[maybe_unused]] std::same_as<prvalue_detector_deducer> auto deducer
+		) noexcept {}
 		
 		template<weak_deducible T>
 			requires((... and different_from<Exclude, T>) and injectable<T>)
@@ -659,7 +661,7 @@ KANGARU5_EXPORT namespace kangaru {
 	struct include_only_deducer<prvalue_detector_deducer, Include...> {
 		using is_deducer = typename prvalue_detector_deducer::is_deducer;
 		
-		explicit constexpr include_only_deducer(std::same_as<prvalue_detector_deducer> auto deducer) noexcept {}
+		explicit constexpr include_only_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
 		
 		template<weak_deducible T>
 			requires((... or std::same_as<Include, T>) and injectable<T>)
@@ -690,7 +692,7 @@ KANGARU5_EXPORT namespace kangaru {
 	public:
 		using is_deducer = typename deducer::is_deducer;
 		
-		explicit constexpr exclude_deducer(std::same_as<deducer> auto deducer) noexcept {}
+		explicit constexpr exclude_deducer(std::same_as<deducer> auto) noexcept {}
 		
 		template<weak_deducible T>
 			requires((... and different_from<Exclude, T>) and (... and different_from<Exclude2, T>) and injectable<T>)
@@ -717,7 +719,7 @@ KANGARU5_EXPORT namespace kangaru {
 	struct filtered_value_category_deducer<prvalue_detector_deducer, kind> {
 		using is_deducer = typename prvalue_detector_deducer::is_deducer;
 		
-		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto deducer) noexcept {}
+		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
 		
 		template<weak_deducible T>
 			requires(kind == reference_kind::none and injectable<T>)
@@ -744,7 +746,7 @@ KANGARU5_EXPORT namespace kangaru {
 	struct filtered_value_category_deducer<exclude_deducer<prvalue_detector_deducer, Exclude...>, kind> {
 		using is_deducer = typename prvalue_detector_deducer::is_deducer;
 		
-		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto deducer) noexcept {}
+		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
 		
 		template<weak_deducible T>
 			requires(kind == reference_kind::none and (... and different_from<Exclude, T>) and injectable<T>)
@@ -771,7 +773,7 @@ KANGARU5_EXPORT namespace kangaru {
 	struct filtered_value_category_deducer<include_only_deducer<prvalue_detector_deducer, Include...>, kind> {
 		using is_deducer = typename prvalue_detector_deducer::is_deducer;
 		
-		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto deducer) noexcept {}
+		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
 		
 		template<weak_deducible T>
 			requires(kind == reference_kind::none and (... or std::same_as<Include, T>) and injectable<T>)

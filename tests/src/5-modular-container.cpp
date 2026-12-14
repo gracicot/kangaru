@@ -185,7 +185,7 @@ TEST_CASE("Modular container", "[modular]") {
 		[] {
 			return kangaru::object_source{42};
 		},
-		[](kangaru::source_of<int> auto all_of_them) {
+		[]([[maybe_unused]] kangaru::source_of<int> auto all_of_them) {
 			return kangaru::none_source{};
 		}
 	));

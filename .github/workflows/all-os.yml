@@ -161,7 +161,7 @@ jobs:
           arch: x64
 
       - name: get-cmake
-        uses: lukka/get-cmake@4.5.0
+        uses: lukka/get-cmake@v4.5.0
 
       - name: Run vcpkg
         uses: lukka/run-vcpkg@v11

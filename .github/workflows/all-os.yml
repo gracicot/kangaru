@@ -115,6 +115,12 @@ jobs:
         with:
           arguments: ".#ci-gcc${{ matrix.gcc }}"
 
+      - name: 'ASAN Workaround for GCC13'
+        # Issue on GCC13 with address sanitizer: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=113430
+        # The workaround is to manually set the ASLR entropy.
+        if: matrix.gcc == 13
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
       - name: 'Run CMake C++20'
         uses: lukka/run-cmake@v10
         with:

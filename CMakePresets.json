@@ -26,7 +26,8 @@
       "name": "vcpkg",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/triplets"
       }
     },
     {
@@ -36,8 +37,8 @@
       "cacheVariables": {
         "KANGARU_BUILD_EXAMPLES": "ON",
         "KANGARU_TEST": "ON",
-        "KANGARU_TEST_v5": "ON",
-        "KANGARU_TEST_v4": "ON",
+        "KANGARU_TEST_V5": "ON",
+        "KANGARU_TEST_V4": "ON",
         "KANGARU_TEST_PROVIDE_QUARTER_1": "ON",
         "KANGARU_TEST_PROVIDE_QUARTER_2": "ON",
         "KANGARU_TEST_PROVIDE_QUARTER_3": "ON",
@@ -52,8 +53,8 @@
       "cacheVariables": {
         "KANGARU_BUILD_EXAMPLES": "ON",
         "KANGARU_TEST": "ON",
-        "KANGARU_TEST_v5": "ON",
-        "KANGARU_TEST_v4": "ON",
+        "KANGARU_TEST_V5": "ON",
+        "KANGARU_TEST_V4": "ON",
         "KANGARU_TEST_PROVIDE_QUARTER_1": "ON",
         "KANGARU_TEST_PROVIDE_QUARTER_2": "ON",
         "KANGARU_TEST_PROVIDE_QUARTER_3": "ON",
@@ -67,18 +68,18 @@
       "name": "platform-linux",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined",
-        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2",
-        "CMAKE_CXX_FLAGS_RELEASE": "-O3"
+        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2 -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_RELEASE": "-O3 -fno-omit-frame-pointer"
       }
     },
     {
       "name": "platform-macos",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined",
-        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2",
-        "CMAKE_CXX_FLAGS_RELEASE": "-O3"
+        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-g -O2 -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_RELEASE": "-O3 -fno-omit-frame-pointer"
       }
     },
     {

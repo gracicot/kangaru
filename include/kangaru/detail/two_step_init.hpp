@@ -283,15 +283,18 @@ KANGARU5_EXPORT namespace kangaru {
 		SecondStep second_step;
 	};
 	
-	template<auto mptr>
-		requires(pointer_to_member<decltype(mptr)>)
+	template<auto mptr, typename As = detail::two_step_init_private::member_type_for<mptr>>
+		requires(
+			pointer_to_member<decltype(mptr)>
+			and std::convertible_to<As, detail::two_step_init_private::member_type_for<mptr>>
+		)
 	struct assign_member { template<injectable T, forwarded_source Source>
 			requires(
 				    requires(T o) { { o.*mptr }; }
-				and source_of<Source&&, detail::two_step_init_private::member_type_for<mptr>>
+				and source_of<Source&&, As>
 			)
 		constexpr auto operator()(T& object, Source&& source) const -> void {
-			object.*mptr = kangaru::provide<detail::two_step_init_private::member_type_for<mptr>>(KANGARU5_FWD(source));
+			object.*mptr = kangaru::provide<As>(KANGARU5_FWD(source));
 		}
 	};
 	

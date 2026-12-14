@@ -35,7 +35,14 @@
       "hidden": true,
       "cacheVariables": {
         "KANGARU_BUILD_EXAMPLES": "ON",
-        "KANGARU_TEST": "ON"
+        "KANGARU_TEST": "ON",
+        "KANGARU_TEST_v5": "ON",
+        "KANGARU_TEST_v4": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_1": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_2": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_3": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_4": "ON",
+        "KANGARU_FALLBACK_TO_EMBEDDED_OPTIONAL": "OFF"
       }
     },
     {
@@ -45,6 +52,13 @@
       "cacheVariables": {
         "KANGARU_BUILD_EXAMPLES": "ON",
         "KANGARU_TEST": "ON",
+        "KANGARU_TEST_v5": "ON",
+        "KANGARU_TEST_v4": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_1": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_2": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_3": "ON",
+        "KANGARU_TEST_PROVIDE_QUARTER_4": "ON",
+        "KANGARU_FALLBACK_TO_EMBEDDED_OPTIONAL": "OFF",
         "CMAKE_COLOR_DIAGNOSTICS": "ON",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
@@ -192,21 +206,21 @@
       "name": "ci-linux",
       "displayName": "CI",
       "description": "The build configuration for CI",
-      "configuration": "Release",
+      "configuration": "Debug",
       "configurePreset": "ci-linux"
     },
     {
       "name": "ci-macos",
       "displayName": "CI",
       "description": "The build configuration for CI",
-      "configuration": "Release",
+      "configuration": "Debug",
       "configurePreset": "ci-macos"
     },
     {
       "name": "ci-windows",
       "displayName": "CI",
       "description": "The build configuration for CI",
-      "configuration": "Release",
+      "configuration": "Debug",
       "configurePreset": "ci-windows"
     }
   ],
@@ -274,19 +288,19 @@
     {
       "name": "ci-linux",
       "inherits": "default-test",
-      "configuration": "Release",
+      "configuration": "Debug",
       "configurePreset": "ci-linux"
     },
     {
       "name": "ci-macos",
       "inherits": "default-test",
-      "configuration": "Release",
+      "configuration": "Debug",
       "configurePreset": "ci-macos"
     },
     {
       "name": "ci-windows",
       "inherits": "default-test",
-      "configuration": "Release",
+      "configuration": "Debug",
       "configurePreset": "ci-windows"
     }
   ]

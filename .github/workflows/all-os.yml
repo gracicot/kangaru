@@ -29,11 +29,10 @@ jobs:
         with:
           xcode-version: ${{ matrix.xcode }}
 
-      - name: get-cmake
-        uses: lukka/get-cmake@v4.1.2
-
-      - name: Run vcpkg
-        uses: lukka/run-vcpkg@v11
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: nicknovitski/nix-develop@v1
+        with:
+          arguments: ".#ci-nocc"
 
       - name: 'Run CMake C++20'
         uses: lukka/run-cmake@v10
@@ -156,7 +155,7 @@ jobs:
           arch: x64
 
       - name: get-cmake
-        uses: lukka/get-cmake@v4.1.2
+        uses: lukka/get-cmake@4.5.0
 
       - name: Run vcpkg
         uses: lukka/run-vcpkg@v11
@@ -209,7 +208,7 @@ jobs:
           arch: x64
 
       - name: get-cmake
-        uses: lukka/get-cmake@v4.1.2
+        uses: lukka/get-cmake@v4.5.0
 
       - name: Run vcpkg
         uses: lukka/run-vcpkg@v11

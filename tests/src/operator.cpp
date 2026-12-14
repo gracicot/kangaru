@@ -3,6 +3,8 @@
 #include <kangaru/v4_compat.hpp>
 #include <string>
 
+#include "v4_test_helper.hpp"
+
 namespace invoker_constructible_from_container {
 
 struct map1;
@@ -64,22 +66,22 @@ TEST_CASE("Invoker is constructible from a container or with a service", "[opera
 		REQUIRE(invoker1(kgr::map<map2>{}, lambda2) == "value-from-lambda");
 		REQUIRE(invoker1(kgr::map<map1, map2>{}, lambda3) == "value-from-lambda");
 		
-		// CHECK((!kgr::detail::is_callable<kgr::invoker, decltype(lambda1)>::value));
-		// CHECK((!kgr::detail::is_callable<kgr::invoker, decltype(lambda2)>::value));
-		// CHECK((!kgr::detail::is_callable<kgr::invoker, decltype(lambda3)>::value));
-		// 
-		// CHECK((!kgr::detail::is_callable<kgr::mapped_invoker<kgr::map<struct other_map>>, decltype(lambda1), kgr::map<map1>>::value));
-		// CHECK((!kgr::detail::is_callable<kgr::mapped_invoker<kgr::map<struct other_map>>, decltype(lambda2), kgr::map<map2>>::value));
-		// CHECK((!kgr::detail::is_callable<kgr::mapped_invoker<kgr::map<struct other_map>>, decltype(lambda3), kgr::map<map1, map2>>::value));
+		CHECK((!kgr::detail::is_callable<kgr::invoker, decltype(lambda1)>::value));
+		CHECK((!kgr::detail::is_callable<kgr::invoker, decltype(lambda2)>::value));
+		CHECK((!kgr::detail::is_callable<kgr::invoker, decltype(lambda3)>::value));
+		
+		CHECK((!kgr::detail::is_callable<kgr::mapped_invoker<kgr::map<struct other_map>>, decltype(lambda1), kgr::map<map1>>::value));
+		CHECK((!kgr::detail::is_callable<kgr::mapped_invoker<kgr::map<struct other_map>>, decltype(lambda2), kgr::map<map2>>::value));
+		CHECK((!kgr::detail::is_callable<kgr::mapped_invoker<kgr::map<struct other_map>>, decltype(lambda3), kgr::map<map1, map2>>::value));
 	}
 	
 	SECTION("Reject invalid functions") {
 		auto lambda = [&](Service, float, std::string) { };
 		
-		// REQUIRE((!kgr::detail::is_callable<kgr::invoker, decltype(lambda)>::value));
-		// REQUIRE((!kgr::detail::is_callable<kgr::invoker, decltype(lambda), float>::value));
-		// REQUIRE((!kgr::detail::is_callable<kgr::invoker, decltype(lambda), std::string>::value));
-		// REQUIRE((kgr::detail::is_callable<kgr::invoker, decltype(lambda), float, std::string>::value));
+		REQUIRE((!kgr::detail::is_callable<kgr::invoker, decltype(lambda)>::value));
+		REQUIRE((!kgr::detail::is_callable<kgr::invoker, decltype(lambda), float>::value));
+		REQUIRE((!kgr::detail::is_callable<kgr::invoker, decltype(lambda), std::string>::value));
+		REQUIRE((kgr::detail::is_callable<kgr::invoker, decltype(lambda), float, std::string>::value));
 	}
 }
 

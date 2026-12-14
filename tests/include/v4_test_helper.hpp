@@ -4,6 +4,11 @@
 #include <kangaru/v4_compat.hpp>
 
 namespace kangaru::v4_compat::kgr::detail {
+	template<typename F, typename... Args>
+	struct is_callable {
+		static constexpr auto value = kangaru::callable<F, Args...>;
+	};
+	
 	template<typename Service, typename... Args>
 	struct is_service_valid {
 		static constexpr auto value = requires(kgr::container& container, Args&&... args) {

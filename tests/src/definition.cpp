@@ -83,7 +83,7 @@ namespace template_construct {
 struct Service {};
 struct Definition {
 	template<typename T> requires(not kangaru::deducer<T>)
-	static auto construct(T&& t) -> decltype(kgr::inject()) { return kgr::inject(); }
+	static auto construct(T&&) -> decltype(kgr::inject()) { return kgr::inject(); }
 	void emplace() {}
 	Service forward() { return {}; }
 };

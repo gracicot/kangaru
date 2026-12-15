@@ -2,6 +2,8 @@
 #include <kangaru/kangaru.hpp>
 #include <kangaru/compat.hpp>
 
+#include "v4_test_helper.hpp"
+
 TEST_CASE("Definition can override another", "[virtual]") {
 	SECTION("Bases are instanciated, but not used after instanciate the derived") {
 		struct ServiceBase {};
@@ -383,7 +385,7 @@ TEST_CASE("A service can depend on a abstract service", "[virtual]") {
 	REQUIRE((std::derived_from<AbstractService, kgr::polymorphic>));
 	REQUIRE((std::derived_from<ImplService, kgr::polymorphic>));
 	REQUIRE((not std::derived_from<UseService, kgr::polymorphic>));
-	//REQUIRE(kgr::detail::is_service_valid<UseService>::value);
+	REQUIRE(kgr::detail::is_service_valid<UseService>::value);
 	
 	container.emplace<ImplService>();
 	

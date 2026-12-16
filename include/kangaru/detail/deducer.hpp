@@ -133,66 +133,13 @@ KANGARU5_EXPORT namespace kangaru {
 	template<deducer Deducer>
 	struct allow_injection_using<Deducer> : std::false_type {};
 	
+	#if KANGARU5_PRVALUE_DETECTION_SHAPE() == 1
 	struct ambiguous_prvalue_deducer {
 		using is_deducer = kangaru_deducer_tag;
 		
 		template<weak_deducible T>
 			requires(injectable<T>)
-		operator T () const;
-		
-		template<weak_deducible T>
-			requires(injectable<T&>)
-		operator T& () const;
-		
-		#if KANGARU5_LVALUE_CONST_AMBIGUOUS()
-		template<weak_deducible T>
-			requires(injectable<T const&>)
-		operator T const& () const;
-		#endif
-		
-		#if KANGARU5_RVALUE_CONST_AMBIGUOUS()
-		template<weak_deducible T>
-			requires(injectable<T const&&>)
-		operator T const&& () const;
-		#endif
-		
-		#if KANGARU5_RVALUE_AMBIGUOUS()
-		template<weak_deducible T>
-			requires(injectable<T&&>)
-		operator T&& () const;
-		#endif
-	};
-	
-	struct prvalue_detector_deducer {
-		using is_deducer = kangaru_deducer_tag;
-		
-		template<weak_deducible T>
-			requires(injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(injectable<T&>)
-		operator T& () const = delete;
-		
-		template<weak_deducible T>
-			requires(injectable<T&&>)
-		operator T&& () const = delete;
-		
-		template<weak_deducible T>
-			requires(injectable<T const&>)
-		operator T const& () const = delete;
-		
-		template<weak_deducible T>
-			requires(injectable<T const&&>)
-		operator T const&& () const = delete;
-	};
-	
-	struct ambiguous_overloaded_reference_deducer {
-		using is_deducer = kangaru_deducer_tag;
-		
-		template<weak_deducible T>
-			requires(injectable<T>)
-		operator T ();
+		operator T() const;
 		
 		template<weak_deducible T>
 			requires(injectable<T&>)
@@ -201,6 +148,20 @@ KANGARU5_EXPORT namespace kangaru {
 		template<weak_deducible T>
 			requires(injectable<T const&>)
 		operator T const& () const;
+	};
+	#endif
+	
+	#if KANGARU5_PRVALUE_DETECTION_SHAPE() == 2
+	struct ambiguous_prvalue_deducer {
+		using is_deducer = kangaru_deducer_tag;
+		
+		template<weak_deducible T>
+			requires(injectable<T>)
+		operator T const() const;
+		
+		template<weak_deducible T>
+			requires(injectable<T&>)
+		operator T& () const;
 		
 		template<weak_deducible T>
 			requires(injectable<T const&&>)
@@ -210,6 +171,33 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(injectable<T&&>)
 		operator T&& () const;
 	};
+	#endif
+	
+	#if KANGARU5_PRVALUE_DETECTION_SHAPE() == 3
+	struct ambiguous_prvalue_deducer {
+		using is_deducer = kangaru_deducer_tag;
+		
+		template<weak_deducible T>
+			requires(injectable<T>)
+		operator T const() const;
+		
+		template<weak_deducible T>
+			requires(injectable<T&>)
+		operator T& () const;
+		
+		template<weak_deducible T>
+			requires(injectable<T&>)
+		operator T const& () const;
+		
+		template<weak_deducible T>
+			requires(injectable<T const&&>)
+		operator T const&& () const;
+		
+		template<weak_deducible T>
+			requires(injectable<T&&> and not std::is_class_v<T>)
+		operator T&& () const;
+	};
+	#endif
 	
 	struct placeholder_deducer {
 		using is_deducer = kangaru_strict_deducer_tag;
@@ -357,6 +345,24 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<weak_deducible T>
+			requires(different_from<Exclude, T> and deducer_for<Deducer const, T>)
+		constexpr operator T() const {
+			return deducer.operator T();
+		}
+		
+		template<weak_deducible T>
+			requires(different_from<Exclude, T> and deducer_for<Deducer, T const> and not deducer_for<Deducer const, T const>)
+		constexpr operator T const() {
+			return deducer.operator T const();
+		}
+		
+		template<weak_deducible T>
+			requires(different_from<Exclude, T> and deducer_for<Deducer const, T const>)
+		constexpr operator T const() const {
+			return deducer.operator T const();
+		}
+		
+		template<weak_deducible T>
 			requires(different_from<Exclude, T&> and deducer_for<Deducer, T&> and not deducer_for<Deducer const, T&>)
 		constexpr operator T&() {
 			return deducer.operator T&();
@@ -378,12 +384,6 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(different_from<Exclude, T const&&> and deducer_for<Deducer, T const&&> and not deducer_for<Deducer const, T const&&>)
 		constexpr operator T const&&() {
 			return deducer.operator T const&&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer const, T>)
-		constexpr operator T() const {
-			return deducer.operator T();
 		}
 		
 		template<weak_deducible T>
@@ -434,6 +434,24 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<weak_deducible T>
+			requires(different_from<Exclude, T> and deducer_for<Deducer const, T>)
+		constexpr operator T() const {
+			return deducer.operator T();
+		}
+		
+		template<weak_deducible T>
+			requires(different_from<Exclude, T> and deducer_for<Deducer, T const> and not deducer_for<Deducer const, T const>)
+		constexpr operator T const() {
+			return deducer.operator T const();
+		}
+		
+		template<weak_deducible T>
+			requires(different_from<Exclude, T> and deducer_for<Deducer const, T const>)
+		constexpr operator T const() const {
+			return deducer.operator T const();
+		}
+		
+		template<weak_deducible T>
 			requires(different_from<Exclude, T> and deducer_for<Deducer, T&> and not deducer_for<Deducer const, T&>)
 		constexpr operator T&() {
 			return deducer.operator T&();
@@ -455,12 +473,6 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(different_from<Exclude, T> and deducer_for<Deducer, T const&&> and not deducer_for<Deducer const, T const&&>)
 		constexpr operator T const&&() {
 			return deducer.operator T const&&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer const, T>)
-		constexpr operator T() const {
-			return deducer.operator T();
 		}
 		
 		template<weak_deducible T>
@@ -545,6 +557,24 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<weak_deducible T>
+			requires(kind == reference_kind::none and deducer_for<Deducer const, T>)
+		constexpr operator T() const {
+			return deducer.operator T();
+		}
+		
+		template<weak_deducible T>
+			requires(kind == reference_kind::none and deducer_for<Deducer, T const> and not deducer_for<Deducer const, T const>)
+		constexpr operator T const() {
+			return deducer.operator T const();
+		}
+		
+		template<weak_deducible T>
+			requires(kind == reference_kind::none and deducer_for<Deducer const, T const>)
+		constexpr operator T const() const {
+			return deducer.operator T const();
+		}
+		
+		template<weak_deducible T>
 			requires(
 				    (kind & reference_kind::lvalue_reference) != reference_kind::none
 				and deducer_for<Deducer, T&>
@@ -582,12 +612,6 @@ KANGARU5_EXPORT namespace kangaru {
 			)
 		constexpr operator T const&&() {
 			return deducer.operator T const&&();
-		}
-		
-		template<weak_deducible T>
-			requires(kind == reference_kind::none and deducer_for<Deducer const, T>)
-		constexpr operator T() const {
-			return deducer.operator T();
 		}
 		
 		template<weak_deducible T>
@@ -636,267 +660,6 @@ KANGARU5_EXPORT namespace kangaru {
 	inline constexpr auto exclude_reference_deduction(deducer auto deduce) {
 		return exclude_references_deducer<decltype(deduce)>{deduce};
 	}
-	
-	template<injectable Exclude>
-	struct exclude_deducer<Exclude, prvalue_detector_deducer> {
-		using is_deducer = typename prvalue_detector_deducer::is_deducer;
-		
-		explicit constexpr exclude_deducer(
-			[[maybe_unused]] std::same_as<prvalue_detector_deducer> auto deducer
-		) noexcept {}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&> and injectable<T&>)
-		operator T& () const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&&> and injectable<T&&>)
-		operator T&& () const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&> and injectable<T const&>)
-		operator T const& () const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&&> and injectable<T const&&>)
-		operator T const&& () const = delete;
-	};
-	
-	template<injectable Exclude, weak_deducible Exclude2>
-	struct exclude_deducer<Exclude, exclude_special_constructors_deducer<Exclude2, prvalue_detector_deducer>> {
-	private:
-		using deducer = exclude_special_constructors_deducer<Exclude2, prvalue_detector_deducer>;
-		
-	public:
-		using is_deducer = typename deducer::is_deducer;
-		
-		explicit constexpr exclude_deducer(std::same_as<deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and different_from<Exclude2, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&> and different_from<Exclude2, T> and injectable<T&>)
-		constexpr operator T&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&> and different_from<Exclude2, T> and injectable<T const&>)
-		constexpr operator T const&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&&> and different_from<Exclude2, T> and injectable<T&&>)
-		constexpr operator T&&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&&> and different_from<Exclude2, T> and injectable<T const&&>)
-		constexpr operator T const&&() const = delete;
-	};
-	
-	template<injectable Exclude, injectable Exclude2>
-	struct exclude_deducer<Exclude, exclude_deducer<Exclude2, prvalue_detector_deducer>> {
-	private:
-		using deducer = exclude_special_constructors_deducer<Exclude2, prvalue_detector_deducer>;
-		
-	public:
-		using is_deducer = typename deducer::is_deducer;
-		
-		explicit constexpr exclude_deducer(std::same_as<deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and different_from<Exclude2, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&> and different_from<Exclude2, T&> and injectable<T&>)
-		constexpr operator T&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&> and different_from<Exclude2, T const&> and injectable<T const&>)
-		constexpr operator T const&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&&> and different_from<Exclude2, T&&> and injectable<T&&>)
-		constexpr operator T&&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&&> and different_from<Exclude2, T const&&> and injectable<T const&&>)
-		constexpr operator T const&&() const = delete;
-	};
-	
-	template<weak_deducible Exclude>
-	struct exclude_special_constructors_deducer<Exclude, prvalue_detector_deducer> {
-		using is_deducer = typename prvalue_detector_deducer::is_deducer;
-		
-		explicit constexpr exclude_special_constructors_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and injectable<T&>)
-		operator T& () const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and injectable<T&&>)
-		operator T&& () const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and injectable<T const&>)
-		operator T const& () const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and injectable<T const&&>)
-		operator T const&& () const = delete;
-	};
-	
-	template<weak_deducible Exclude, injectable Exclude2>
-	struct exclude_special_constructors_deducer<Exclude, exclude_deducer<Exclude2, prvalue_detector_deducer>> {
-	private:
-		using deducer = exclude_deducer<Exclude2, prvalue_detector_deducer>;
-		
-	public:
-		using is_deducer = typename deducer::is_deducer;
-		
-		explicit constexpr exclude_special_constructors_deducer(std::same_as<deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T> and different_from<Exclude, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T&> and different_from<Exclude, T> and injectable<T&>)
-		constexpr operator T&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T const&> and different_from<Exclude, T> and injectable<T const&>)
-		constexpr operator T const&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T&&> and different_from<Exclude, T> and injectable<T&&>)
-		constexpr operator T&&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T const&&> and different_from<Exclude, T> and injectable<T const&&>)
-		constexpr operator T const&&() const = delete;
-	};
-	
-	template<weak_deducible Exclude, weak_deducible Exclude2>
-	struct exclude_special_constructors_deducer<Exclude, exclude_special_constructors_deducer<Exclude2, prvalue_detector_deducer>> {
-	private:
-		using deducer = exclude_deducer<Exclude2, prvalue_detector_deducer>;
-		
-	public:
-		using is_deducer = typename deducer::is_deducer;
-		
-		explicit constexpr exclude_special_constructors_deducer(std::same_as<deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T> and different_from<Exclude, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T> and different_from<Exclude, T> and injectable<T&>)
-		constexpr operator T&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T> and different_from<Exclude, T> and injectable<T const&>)
-		constexpr operator T const&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T> and different_from<Exclude, T> and injectable<T&&>)
-		constexpr operator T&&() const = delete;
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude2, T> and different_from<Exclude, T> and injectable<T const&&>)
-		constexpr operator T const&&() const = delete;
-	};
-	
-	template<reference_kind kind>
-	struct filtered_value_category_deducer<prvalue_detector_deducer, kind> {
-		using is_deducer = typename prvalue_detector_deducer::is_deducer;
-		
-		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(kind == reference_kind::none and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::lvalue_reference) != reference_kind::none and injectable<T&>)
-		operator T& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_reference) != reference_kind::none and injectable<T&&>)
-		operator T&& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_const_reference) != reference_kind::none and injectable<T const&>)
-		operator T const& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_const_reference) != reference_kind::none and injectable<T const&&>)
-		operator T const&& () const = delete;
-	};
-	
-	template<reference_kind kind, weak_deducible Exclude>
-	struct filtered_value_category_deducer<exclude_special_constructors_deducer<Exclude, prvalue_detector_deducer>, kind> {
-		using is_deducer = typename prvalue_detector_deducer::is_deducer;
-		
-		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(kind == reference_kind::none and different_from<Exclude, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::lvalue_reference) != reference_kind::none and different_from<Exclude, T> and injectable<T&>)
-		operator T& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_reference) != reference_kind::none and different_from<Exclude, T> and injectable<T&&>)
-		operator T&& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_const_reference) != reference_kind::none and different_from<Exclude, T> and injectable<T const&>)
-		operator T const& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_const_reference) != reference_kind::none and different_from<Exclude, T> and injectable<T const&&>)
-		operator T const&& () const = delete;
-	};
-	
-	template<reference_kind kind, injectable Exclude>
-	struct filtered_value_category_deducer<exclude_deducer<Exclude, prvalue_detector_deducer>, kind> {
-		using is_deducer = typename prvalue_detector_deducer::is_deducer;
-		
-		explicit constexpr filtered_value_category_deducer(std::same_as<prvalue_detector_deducer> auto) noexcept {}
-		
-		template<weak_deducible T>
-			requires(kind == reference_kind::none and different_from<Exclude, T> and injectable<T>)
-		operator T KANGARU5_VOLATILE_PRVALUE_DETECTION ();
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::lvalue_reference) != reference_kind::none and different_from<Exclude, T&> and injectable<T&>)
-		operator T& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_reference) != reference_kind::none and different_from<Exclude, T&&> and injectable<T&&>)
-		operator T&& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_const_reference) != reference_kind::none and different_from<Exclude, T const&> and injectable<T const&>)
-		operator T const& () const = delete;
-		
-		template<weak_deducible T>
-			requires((kind & reference_kind::rvalue_const_reference) != reference_kind::none and different_from<Exclude, T const&&> and injectable<T const&&>)
-		operator T const&& () const = delete;
-	};
 }
 
 namespace kangaru::detail::deducer_private {
@@ -919,12 +682,8 @@ namespace kangaru::detail::deducer_private {
 	
 	template<typename F, std::size_t nth, std::size_t max>
 	concept function_nth_parameter_prvalue =
-		        nth < max
-		#if KANGARU5_AMBIGUOUS_BASED_PRVALUE_DETECTION()
-			and not callable_with_nth_parameter_being<ambiguous_prvalue_deducer, F, nth, max>
-		#else
-			and callable_with_nth_parameter_being<prvalue_detector_deducer, F, nth, max>
-		#endif
+		    nth < max
+		and not callable_with_nth_parameter_being<ambiguous_prvalue_deducer, F, nth, max>
 	;
 	
 	template<typename T, typename F, std::size_t nth, std::size_t max>

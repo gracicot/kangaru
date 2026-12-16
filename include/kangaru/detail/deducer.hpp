@@ -190,12 +190,12 @@ KANGARU5_EXPORT namespace kangaru {
 		operator T const& () const;
 		
 		template<weak_deducible T>
-			requires(injectable<T const&&>)
-		operator T const&& () const;
+			requires(injectable<T&&>)
+		operator T&& () const;
 		
 		template<weak_deducible T>
-			requires(injectable<T&&> and not std::is_class_v<T>)
-		operator T&& () const;
+			requires(injectable<T const&&> and not std::is_class_v<T>)
+		operator T const&& () const;
 	};
 	#endif
 	

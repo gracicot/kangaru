@@ -2,6 +2,148 @@ name: All OS
 on: [push, pull_request]
 
 jobs:
+  apple-clang:
+    name: AppleClang ${{ matrix.xcode }} MacOS
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, xcode-27]
+        xcode: ["26.4", "26.5", "26.6", "27.1", "27.2"]
+        exclude:
+          - os: macos-26
+            xcode: "27.1"
+          - os: macos-26
+            xcode: "27.2"
+          - os: xcode-27
+            xcode: "26.4"
+          - os: xcode-27
+            xcode: "26.5"
+          - os: xcode-27
+            xcode: "26.6"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ matrix.xcode }}
+
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: nicknovitski/nix-develop@v1
+        with:
+          arguments: ".#ci-nocc"
+
+      - name: 'Run CMake C++20'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-macos'
+          buildPreset: 'ci-macos'
+          testPreset: 'ci-macos'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=20']"
+
+      - name: 'Run CMake C++23'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-macos'
+          buildPreset: 'ci-macos'
+          testPreset: 'ci-macos'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=23']"
+
+      - name: 'Run CMake C++26'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-macos'
+          buildPreset: 'ci-macos'
+          testPreset: 'ci-macos'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=26']"
+
+  linux-clang:
+    name: Clang ${{ matrix.clang }} Linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        clang: [19, 20, 21, 22, 23]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: nicknovitski/nix-develop@v1
+        with:
+          arguments: ".#ci-clang${{ matrix.clang }}"
+
+      - name: 'Run CMake C++20'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-linux'
+          buildPreset: 'ci-linux'
+          testPreset: 'ci-linux'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=20']"
+
+      - name: 'Run CMake C++23'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-linux'
+          buildPreset: 'ci-linux'
+          testPreset: 'ci-linux'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=23']"
+
+      - name: 'Run CMake C++26'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-linux'
+          buildPreset: 'ci-linux'
+          testPreset: 'ci-linux'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=26']"
+
+  linux-gcc:
+    name: GCC ${{ matrix.gcc }} Linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gcc: [13, 14, 15, 16]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: nicknovitski/nix-develop@v1
+        with:
+          arguments: ".#ci-gcc${{ matrix.gcc }}"
+
+      - name: 'ASAN Workaround for GCC13'
+        # Issue on GCC13 with address sanitizer: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=113430
+        # The workaround is to manually set the ASLR entropy.
+        if: matrix.gcc == 13
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: 'Run CMake C++20'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-linux'
+          buildPreset: 'ci-linux'
+          testPreset: 'ci-linux'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=20']"
+
+      - name: 'Run CMake C++23'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-linux'
+          buildPreset: 'ci-linux'
+          testPreset: 'ci-linux'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=23']"
+
+      - name: 'Run CMake C++26'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-linux'
+          buildPreset: 'ci-linux'
+          testPreset: 'ci-linux'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=26']"
+
   windows-msvc-2026:
     runs-on: windows-${{ matrix.windows }}-vs${{ matrix.vs }}
     name: MSVC ${{ matrix.vs }} Windows
@@ -52,5 +194,66 @@ jobs:
               '-DKANGARU_TEST_PROVIDE_QUARTER_2=OFF',
               '-DKANGARU_TEST_PROVIDE_QUARTER_3=OFF',
               '-DKANGARU_TEST_PROVIDE_QUARTER_4=OFF'
+            ]
+
+  windows-msvc-2026-provide:
+    runs-on: windows-${{ matrix.windows }}-vs${{ matrix.vs }}
+    name: MSVC ${{ matrix.vs }} Windows Provide ${{ matrix.provide }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        vs: [2026]
+        windows: [2025]
+        provide: [1, 2, 3, 4]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: egor-tensin/vs-shell@v2
+        with:
+          arch: x64
+
+      - name: get-cmake
+        uses: lukka/get-cmake@v4.5.0
+
+      - name: Run vcpkg
+        uses: lukka/run-vcpkg@v11
+
+      - name: 'Run CMake C++20'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-windows'
+          buildPreset: 'ci-windows'
+          testPreset: 'ci-windows'
+          buildPresetAdditionalArgs: "['--', '-j2']"
+          configurePresetAdditionalArgs: >-
+            [
+              '-DCMAKE_CXX_STANDARD=20',
+              '-DKANGARU_BUILD_EXAMPLES=OFF',
+              '-DKANGARU_TEST_V5=OFF',
+              '-DKANGARU_TEST_V4=OFF',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_1=${{ matrix.provide == 1 && 'ON' || 'OFF' }}',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_2=${{ matrix.provide == 2 && 'ON' || 'OFF' }}',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_3=${{ matrix.provide == 3 && 'ON' || 'OFF' }}',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_4=${{ matrix.provide == 4 && 'ON' || 'OFF' }}'
+            ]
+
+      - name: 'Run CMake C++23'
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ci-windows'
+          buildPreset: 'ci-windows'
+          testPreset: 'ci-windows'
+          buildPresetAdditionalArgs: "['--', '-j2']"
+          configurePresetAdditionalArgs: >-
+            [
+              '-DCMAKE_CXX_STANDARD=23',
+              '-DKANGARU_BUILD_EXAMPLES=OFF',
+              '-DKANGARU_TEST_V5=OFF',
+              '-DKANGARU_TEST_V4=OFF',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_1=${{ matrix.provide == 1 && 'ON' || 'OFF' }}',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_2=${{ matrix.provide == 2 && 'ON' || 'OFF' }}',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_3=${{ matrix.provide == 3 && 'ON' || 'OFF' }}',
+              '-DKANGARU_TEST_PROVIDE_QUARTER_4=${{ matrix.provide == 4 && 'ON' || 'OFF' }}'
             ]
 

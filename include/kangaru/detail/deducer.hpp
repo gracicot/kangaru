@@ -351,39 +351,9 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer, T const> and not deducer_for<Deducer const, T const>)
-		constexpr operator T const() {
-			return deducer.operator T const();
-		}
-		
-		template<weak_deducible T>
 			requires(different_from<Exclude, T> and deducer_for<Deducer const, T const>)
 		constexpr operator T const() const {
 			return deducer.operator T const();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&> and deducer_for<Deducer, T&> and not deducer_for<Deducer const, T&>)
-		constexpr operator T&() {
-			return deducer.operator T&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&> and deducer_for<Deducer, T const&> and not deducer_for<Deducer const, T const&>)
-		constexpr operator T const&() {
-			return deducer.operator T const&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T&&> and deducer_for<Deducer, T&&> and not deducer_for<Deducer const, T&&>)
-		constexpr operator T&&() {
-			return deducer.operator T&&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T const&&> and deducer_for<Deducer, T const&&> and not deducer_for<Deducer const, T const&&>)
-		constexpr operator T const&&() {
-			return deducer.operator T const&&();
 		}
 		
 		template<weak_deducible T>
@@ -440,39 +410,9 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer, T const> and not deducer_for<Deducer const, T const>)
-		constexpr operator T const() {
-			return deducer.operator T const();
-		}
-		
-		template<weak_deducible T>
 			requires(different_from<Exclude, T> and deducer_for<Deducer const, T const>)
 		constexpr operator T const() const {
 			return deducer.operator T const();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer, T&> and not deducer_for<Deducer const, T&>)
-		constexpr operator T&() {
-			return deducer.operator T&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer, T const&> and not deducer_for<Deducer const, T const&>)
-		constexpr operator T const&() {
-			return deducer.operator T const&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer, T&&> and not deducer_for<Deducer const, T&&>)
-		constexpr operator T&&() {
-			return deducer.operator T&&();
-		}
-		
-		template<weak_deducible T>
-			requires(different_from<Exclude, T> and deducer_for<Deducer, T const&&> and not deducer_for<Deducer const, T const&&>)
-		constexpr operator T const&&() {
-			return deducer.operator T const&&();
 		}
 		
 		template<weak_deducible T>
@@ -563,55 +503,9 @@ KANGARU5_EXPORT namespace kangaru {
 		}
 		
 		template<weak_deducible T>
-			requires(kind == reference_kind::none and deducer_for<Deducer, T const> and not deducer_for<Deducer const, T const>)
-		constexpr operator T const() {
-			return deducer.operator T const();
-		}
-		
-		template<weak_deducible T>
 			requires(kind == reference_kind::none and deducer_for<Deducer const, T const>)
 		constexpr operator T const() const {
 			return deducer.operator T const();
-		}
-		
-		template<weak_deducible T>
-			requires(
-				    (kind & reference_kind::lvalue_reference) != reference_kind::none
-				and deducer_for<Deducer, T&>
-				and not deducer_for<Deducer const, T&>
-			)
-		constexpr operator T&() {
-			return deducer.operator T&();
-		}
-		
-		template<weak_deducible T>
-			requires(
-				    (kind & reference_kind::lvalue_const_reference) != reference_kind::none
-				and deducer_for<Deducer, T const&>
-				and not deducer_for<Deducer const, T const&>
-			)
-		constexpr operator T const&() {
-			return deducer.operator T const&();
-		}
-		
-		template<weak_deducible T>
-			requires(
-				    (kind & reference_kind::rvalue_reference) != reference_kind::none
-				and deducer_for<Deducer, T&&>
-				and not deducer_for<Deducer const, T&&>
-			)
-		constexpr operator T&&() {
-			return deducer.operator T&&();
-		}
-		
-		template<weak_deducible T>
-			requires(
-				    (kind & reference_kind::rvalue_const_reference) != reference_kind::none
-				and deducer_for<Deducer, T const&&>
-				and not deducer_for<Deducer const, T const&&>
-			)
-		constexpr operator T const&&() {
-			return deducer.operator T const&&();
 		}
 		
 		template<weak_deducible T>

@@ -95,7 +95,7 @@ KANGARU5_EXPORT namespace kangaru {
 	concept user_defined_convertible_to =
 		    std::is_class_v<std::remove_cvref_t<From>>
 		and requires(From&& from) {
-			{ KANGARU5_FWD(from).operator To() } -> std::same_as<To>;
+			{ KANGARU5_FWD(from).operator To() };
 		};
 	
 	// Matches more our usage of syntax for function calling

@@ -195,30 +195,6 @@ KANGARU5_EXPORT namespace kangaru {
 	};
 	#endif
 	
-	struct placeholder_deducer {
-		using is_deducer = kangaru_strict_deducer_tag;
-		
-		template<weak_deducible T>
-			requires(injectable<T>)
-		operator T () { detail::unimplemented_noreturn(); }
-		
-		template<weak_deducible T>
-			requires(injectable<T&>)
-		operator T& () const { detail::unimplemented_noreturn(); }
-		
-		template<weak_deducible T>
-			requires(injectable<T const&>)
-		operator T const& () const { detail::unimplemented_noreturn(); }
-		
-		template<weak_deducible T>
-			requires(injectable<T&&>)
-		operator T&& () const { detail::unimplemented_noreturn(); }
-		
-		template<weak_deducible T>
-			requires(injectable<T const&&>)
-		operator T const&& () const { detail::unimplemented_noreturn(); }
-	};
-	
 	template<source_ref Source>
 	struct basic_deducer {
 		using is_deducer = kangaru_deducer_tag;
@@ -326,6 +302,8 @@ KANGARU5_EXPORT namespace kangaru {
 	private:
 		std::remove_reference_t<Source>* source;
 	};
+
+	using placeholder_deducer = basic_deducer<placeholder_source&>;
 	
 	template<deducer Deducer, injectable... Exclude>
 	struct exclude_deducer {
@@ -686,7 +664,7 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<typename F, deducer... Deducers>
 		requires callable_with_deducers<F, Deducers...>
-	using call_with_deducers_result = decltype(KANGARU5_NO_ADL(call_with_deducers)(std::declval<F>(), std::declval<Deducers>()...));
+	using call_with_deducers_result_t = decltype(KANGARU5_NO_ADL(call_with_deducers)(std::declval<F>(), std::declval<Deducers>()...));
 } // namespace kangaru
 
 #include "undef.hpp"

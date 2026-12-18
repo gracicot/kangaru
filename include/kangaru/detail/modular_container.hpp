@@ -18,7 +18,7 @@
 #include "define.hpp"
 
 namespace kangaru::detail::modular_container_private {
-	template<reflectable_function<1> Function, construction Construction>
+	template<spread_callable<1> Function, construction Construction>
 	struct module_initializer {
 		explicit constexpr module_initializer(Function function) : function{std::move(function)} {}
 		constexpr module_initializer(Function function, Construction construction) :
@@ -70,14 +70,14 @@ namespace kangaru::detail::modular_container_private {
 	struct modular_container_base {
 		template<typename T, std::size_t... S> requires(sizeof...(Modules) > 0)
 		consteval static auto index_of(std::index_sequence<S...>) {
-			return ((source_of<source_reference_wrapper<reflected_return_type<Modules, 1>>, T> ? S : 0) + ...);
+			return ((source_of<source_reference_wrapper<spread_call_result_t<Modules, 1>>, T> ? S : 0) + ...);
 		}
 		
 		struct module_for_type {
 			template<injectable T> requires(sizeof...(Modules) > 0)
 			using type = std::tuple_element_t<
 				index_of<T>(std::index_sequence_for<Modules...>{}),
-				std::tuple<source_reference_wrapper<reflected_return_type<Modules, 1>>...>
+				std::tuple<source_reference_wrapper<spread_call_result_t<Modules, 1>>...>
 			>;
 		};
 	};
@@ -86,21 +86,21 @@ namespace kangaru::detail::modular_container_private {
 	struct modular_container_base_const {
 		template<typename T, std::size_t... S> requires(sizeof...(Modules) > 0)
 		consteval static auto index_of(std::index_sequence<S...>) {
-			return ((source_of<source_reference_wrapper<reflected_return_type<Modules, 1> const>, T> ? S : 0) + ...);
+			return ((source_of<source_reference_wrapper<spread_call_result_t<Modules, 1> const>, T> ? S : 0) + ...);
 		}
 		
 		struct module_for_type {
 			template<injectable T> requires(sizeof...(Modules) > 0)
 			using type = std::tuple_element_t<
 				index_of<T>(std::index_sequence_for<Modules...>{}),
-				std::tuple<source_reference_wrapper<reflected_return_type<Modules, 1> const>...>
+				std::tuple<source_reference_wrapper<spread_call_result_t<Modules, 1> const>...>
 			>;
 		};
 	};
 } // namespace kangaru::detail::modular_container_private
 
 KANGARU5_EXPORT namespace kangaru {
-	template<construction Construction = exhaustive_construction, reflectable_function<1>... Modules>
+	template<construction Construction = exhaustive_construction, spread_callable<1>... Modules>
 		requires(
 			std::constructible_from<
 				incremental_source<
@@ -140,13 +140,13 @@ KANGARU5_EXPORT namespace kangaru {
 		
 	public:
 		template<typename... M>
-			requires(true and ... and (reflectable_function<std::decay_t<M>, 1> and std::constructible_from<Modules, M&&>))
-		constexpr modular_container(Construction construction, M&&... modules) requires(not reflectable_function<Construction, 1>) :
+			requires(true and ... and (spread_callable<std::decay_t<M>, 1> and std::constructible_from<Modules, M&&>))
+		constexpr modular_container(Construction construction, M&&... modules) requires(not spread_callable<Construction, 1>) :
 			impl{detail::modular_container_private::module_initializer<Modules, Construction>{KANGARU5_FWD(modules), construction}...},
 			construction{std::move(construction)} {}
 		
 		template<typename... M>
-			requires(true and ... and (reflectable_function<std::decay_t<M>, 1> and std::constructible_from<Modules, M&&>))
+			requires(true and ... and (spread_callable<std::decay_t<M>, 1> and std::constructible_from<Modules, M&&>))
 		explicit(sizeof...(Modules) == 1) constexpr modular_container(M&&... modules) requires(std::default_initializable<Construction>) :
 			impl{detail::modular_container_private::module_initializer<Modules, Construction>{KANGARU5_FWD(modules)}...} {}
 		
@@ -162,15 +162,15 @@ KANGARU5_EXPORT namespace kangaru {
 		Construction construction = {};
 	};
 	
-	template<construction Construction, reflectable_function<1>... Modules>
-		requires(not reflectable_function<Construction, 1>)
+	template<construction Construction, spread_callable<1>... Modules>
+		requires(not spread_callable<Construction, 1>)
 	modular_container(Construction, Modules...) -> modular_container<Construction, Modules...>;
 	
-	template<reflectable_function<1>... Modules>
+	template<spread_callable<1>... Modules>
 	modular_container(Modules...) -> modular_container<exhaustive_construction, Modules...>;
 	
-	template<typename... Modules> requires((... and reflectable_function<Modules, 1>))
-	using module_dependencies = tied_source<reflected_return_type<std::decay_t<Modules>, 1>...>;
+	template<typename... Modules> requires((... and spread_callable<Modules, 1>))
+	using module_dependencies = tied_source<spread_call_result_t<std::decay_t<Modules>, 1>...>;
 } // namespace kangaru
 
 #include "undef.hpp"

@@ -480,7 +480,7 @@ KANGARU5_EXPORT namespace kangaru {
 		requires(not deducer<std::remove_cvref_t<Source>>)
 	with_function_call(Source&&, Functions const&...) -> with_function_call<deduced_source_type<Source>, Functions...>;
 	
-	template<forwarded_source Source, forwarded_function_object... Functions>
+	template<forwarded_source Source, forwarded_function... Functions>
 	inline constexpr auto make_source_with_function_call(Source&& source, Functions&&... functions) {
 		return with_function_call<deduced_source_type<Source>, std::decay_t<Functions>...>{KANGARU5_FWD(source), KANGARU5_FWD(functions)...};
 	}

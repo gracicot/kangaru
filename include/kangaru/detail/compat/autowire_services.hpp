@@ -40,7 +40,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source>
 					>,
 					Args&&...
@@ -50,7 +50,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			generic_service<Type>{in_place,
 				in_place_construct{[&] {
 					return detail::inject_constructor_with_additional_args<Type>(
-						KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+						KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 							KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 						),
 						KANGARU5_FWD(args)...
@@ -65,7 +65,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source>
 					>,
 					Args&&...
@@ -75,7 +75,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			generic_service<Type>::emplace(
 				in_place_construct{[&]() {
 					return detail::inject_constructor_with_additional_args<Type>(
-						KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+						KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 							KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 						),
 						KANGARU5_FWD(args)...
@@ -112,7 +112,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source&&>
 					>,
 					Args&&...
@@ -122,7 +122,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			generic_service<Type>{in_place,
 				in_place_construct{[&] {
 					return detail::inject_constructor_with_additional_args<Type>(
-						KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+						KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 							KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 						),
 						KANGARU5_FWD(args)...
@@ -137,7 +137,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source&&>
 					>,
 					Args&&...
@@ -147,7 +147,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			generic_service<Type>::emplace(
 				in_place_construct{[&] {
 					return detail::inject_constructor_with_additional_args<Type>(
-						KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+						KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 							KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 						),
 						KANGARU5_FWD(args)...
@@ -184,7 +184,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source&&>
 					>,
 					Args&&...
@@ -196,7 +196,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 					in_place_construct{
 						[&] {
 							return detail::inject_constructor_with_additional_args<Type>(
-								KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+								KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 									KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 								),
 								KANGARU5_FWD(args)...
@@ -213,7 +213,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source&&>
 					>,
 					Args&&...
@@ -225,7 +225,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 					in_place_construct{
 						[&] {
 							return detail::inject_constructor_with_additional_args<Type>(
-								KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+								KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 									KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 								),
 								KANGARU5_FWD(args)...
@@ -264,7 +264,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source&&>
 					>,
 					Args&&...
@@ -276,7 +276,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 					in_place_construct{
 						[&] {
 							return detail::inject_constructor_with_additional_args<Type>(
-								KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+								KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 									KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 								),
 								KANGARU5_FWD(args)...
@@ -293,7 +293,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 				detail::inject_constructor_with_additional_args_callable<
 					Type,
 					detail::call_result_t<
-						make_basic_mapped_service_injector_function<basic_deducer, Map, max_dependencies>,
+						make_basic_mapped_service_spread_injector_function<basic_deducer, Map, max_dependencies>,
 						make_source_from_mapped_container_or_fwd_ref_result_t<Map, Source&&>
 					>,
 					Args&&...
@@ -305,7 +305,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 					in_place_construct{
 						[&] {
 							return detail::inject_constructor_with_additional_args<Type>(
-								KANGARU5_NO_ADL(make_basic_mapped_service_injector<basic_deducer, Map, max_dependencies>)(
+								KANGARU5_NO_ADL(make_basic_mapped_service_spread_injector<basic_deducer, Map, max_dependencies>)(
 									KANGARU5_NO_ADL(make_source_from_mapped_container_or_fwd_ref<Map>)(KANGARU5_FWD(source))
 								),
 								KANGARU5_FWD(args)...

@@ -143,7 +143,7 @@ KANGARU5_EXPORT namespace kangaru {
 		using source_for = Mapping<T>;
 	};
 	
-	template<template<typename> typename Mapping, source Source, std::size_t max, reflectable_function<max>... Functions>
+	template<template<typename> typename Mapping, source Source, std::size_t max, spread_callable<max>... Functions>
 	struct container_lambda_mapping {
 	private:
 		template<injectable T>
@@ -155,7 +155,7 @@ KANGARU5_EXPORT namespace kangaru {
 				and source_of<Source&, Mapping<T>>
 				and source_of<Source&&, Mapping<T>>
 				and not allow_runtime_caching_v<Mapping<T>>
-				and not requires{ typename select_source_of<T, reflected_return_type<Functions, max>...>; }
+				and not requires{ typename select_source_of<T, spread_call_result_t<Functions, max>...>; }
 			)
 		struct mapping<T> {
 			using type = Mapping<T>;
@@ -165,7 +165,7 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(
 				    requires{ typename Mapping<T>; }
 				and allow_runtime_caching_v<Mapping<T>>
-				and not requires{ typename select_source_of<T, reflected_return_type<Functions, max>...>; }
+				and not requires{ typename select_source_of<T, spread_call_result_t<Functions, max>...>; }
 			)
 		struct mapping<T> {
 			using type = Mapping<T>;
@@ -173,10 +173,10 @@ KANGARU5_EXPORT namespace kangaru {
 		
 		template<injectable T>
 			requires(
-				requires{ typename select_source_of<T, reflected_return_type<Functions, max>...>; }
+				requires{ typename select_source_of<T, spread_call_result_t<Functions, max>...>; }
 			)
 		struct mapping<T> {
-			using type = select_source_of<T, reflected_return_type<Functions, max>...>;
+			using type = select_source_of<T, spread_call_result_t<Functions, max>...>;
 		};
 		
 	public:
@@ -205,11 +205,11 @@ KANGARU5_EXPORT namespace kangaru {
 		template<typename> typename Mapping = default_source_mapping,
 		make_injector MakeInjector,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<Source, max>)
 	inline constexpr auto make_container_base(MakeInjector make_injector, Source&& source, Lambdas&&... lambdas) {
 		return detail::container_common_private::make_container_base_impl<Mapping, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(
+			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(
 				KANGARU5_FWD(source)
 			),
 			construction_with_alternative{
@@ -228,8 +228,8 @@ KANGARU5_EXPORT namespace kangaru {
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<Source, max>)
 	inline constexpr auto make_container_base(Source&& source, Lambdas&&... lambdas) {
 		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
 			make_basic_spread_injector_function<basic_deducer, max>{},
@@ -241,7 +241,7 @@ KANGARU5_EXPORT namespace kangaru {
 	template<
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		reflectable_function<max>... Lambdas
+		spread_callable<max>... Lambdas
 	>
 	inline constexpr auto make_container_base(Lambdas&&... lambdas) {
 		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
@@ -257,8 +257,8 @@ KANGARU5_EXPORT namespace kangaru {
 		make_injector MakeInjector,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<IfNotFound, max> and not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
 	inline constexpr auto make_container_base(
 		MakeInjector make_injector,
 		allow_assume_cached_t,
@@ -267,7 +267,7 @@ KANGARU5_EXPORT namespace kangaru {
 		Lambdas&&... lambdas
 	) {
 		return detail::container_common_private::make_container_base_impl<Mapping, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(with_alternative{
+			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(with_alternative{
 				KANGARU5_FWD(source),
 				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(KANGARU5_FWD(source_if_not_found))
 			}),
@@ -288,8 +288,8 @@ KANGARU5_EXPORT namespace kangaru {
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<IfNotFound, max> and not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
 	inline constexpr auto make_container_base(
 		allow_assume_cached_t,
 		IfNotFound&& source_if_not_found,
@@ -309,8 +309,8 @@ KANGARU5_EXPORT namespace kangaru {
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source IfNotFound,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<IfNotFound, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<IfNotFound, max>)
 	inline constexpr auto make_container_base(
 		allow_assume_cached_t,
 		IfNotFound&& source_if_not_found,
@@ -328,7 +328,7 @@ KANGARU5_EXPORT namespace kangaru {
 	template<
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		reflectable_function<max>... Lambdas
+		spread_callable<max>... Lambdas
 	>
 	inline constexpr auto make_container_base(
 		allow_assume_cached_t,

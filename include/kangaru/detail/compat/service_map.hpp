@@ -42,13 +42,6 @@ namespace kangaru::compat::detail::service_map_private {
 	template<typename T>
 	using constify_t = typename constify<T>::type;
 	
-	template<injectable T>
-	struct placeholder_source_of {
-		auto provide() const -> T {
-			detail::unimplemented_noreturn();
-		}
-	};
-	
 	template<template<typename...> typename TT>
 	struct tt_exists { using type = void; };
 	

@@ -59,11 +59,8 @@ KANGARU5_EXPORT namespace kangaru {
 	concept function_object = movable_object<T>;
 	
 	template<typename T>
-	concept forwarded_function_object = function_object<std::remove_cvref_t<T>>;
-	
-	template<typename T>
 	concept forwarded_function =
-		   forwarded_function_object<T>
+		   function_object<std::remove_cvref_t<T>>
 		or std::is_function_v<std::remove_cvref_t<T>>;
 	
 	template<typename T, typename Self>
@@ -100,7 +97,7 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	// Matches more our usage of syntax for function calling
 	template<typename F, typename... Args>
-	concept callable = requires(F&& f, Args&&... args) {
+	concept callable = forwarded_function<F> and requires(F&& f, Args&&... args) {
 		KANGARU5_FWD(f)(KANGARU5_FWD(args)...);
 	};
 	
@@ -112,7 +109,7 @@ KANGARU5_EXPORT namespace kangaru {
 		};
 	
 	template<typename F, typename T, typename... Args>
-	concept callable_template_1t = requires(F&& f, Args&&... args) {
+	concept callable_template_1t = forwarded_function<F> and requires(F&& f, Args&&... args) {
 		KANGARU5_FWD(f).template operator()<T>(KANGARU5_FWD(args)...);
 	};
 	

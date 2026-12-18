@@ -279,7 +279,7 @@ KANGARU5_EXPORT namespace kangaru {
 	template<typename T, typename Transform> requires(not deducer<std::remove_cvref_t<T>>)
 	with_transformed_source(T&&, Transform const&) -> with_transformed_source<deduced_source_type<T>, Transform>;
 	
-	template<forwarded_source Source, forwarded_function_object Transform>
+	template<forwarded_source Source, forwarded_function Transform>
 	inline constexpr auto make_source_with_transformed_source(Source&& source, Transform&& transform) {
 		return with_transformed_source<deduced_source_type<Source>, std::decay_t<Transform>>{KANGARU5_FWD(source), KANGARU5_FWD(transform)};
 	}

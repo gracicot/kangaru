@@ -119,12 +119,6 @@ static_assert(not function_object<int const>);
 static_assert(not function_object<immovable>);
 static_assert(not function_object<int&>);
 
-static_assert(forwarded_function_object<int>);
-static_assert(not forwarded_function_object<immovable>);
-static_assert(forwarded_function_object<int&>);
-static_assert(forwarded_function_object<int&&>);
-static_assert(not forwarded_function_object<immovable&>);
-
 static_assert(not not_self<int, int>);
 static_assert(not not_self<int&, int>);
 static_assert(not not_self<int&&, int>);

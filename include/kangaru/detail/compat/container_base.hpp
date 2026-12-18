@@ -165,11 +165,11 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		template<typename> typename Mapping = default_source_mapping,
 		make_injector MakeInjector,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<Source, max>)
 	inline constexpr auto make_compat_container_base(MakeInjector make_injector, Source&& source, Lambdas&&... lambdas) {
 		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(
+			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(
 				KANGARU5_FWD(source)
 			),
 			construction_with_alternative{
@@ -192,8 +192,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<Source, max>)
 	inline constexpr auto make_compat_container_base(Source&& source, Lambdas&&... lambdas) {
 		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
 			make_basic_spread_injector_function<basic_deducer, max>{},
@@ -206,7 +206,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		map_list Map = kgr::map<>,
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		reflectable_function<max>... Lambdas
+		spread_callable<max>... Lambdas
 	>
 	inline constexpr auto make_compat_container_base(Lambdas&&... lambdas) {
 		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
@@ -223,8 +223,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		make_injector MakeInjector,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<IfNotFound, max> and not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
 	inline constexpr auto make_compat_container_base(
 		MakeInjector make_injector,
 		allow_assume_cached_t,
@@ -233,7 +233,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		Lambdas&&... lambdas
 	) {
 		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<reflected_return_type<Lambdas, max>...>)(with_alternative{
+			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(with_alternative{
 				KANGARU5_FWD(source),
 				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(KANGARU5_FWD(source_if_not_found))
 			}),
@@ -258,8 +258,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<IfNotFound, max> and not reflectable_function<Source, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
 	inline constexpr auto make_compat_container_base(
 		allow_assume_cached_t,
 		IfNotFound&& source_if_not_found,
@@ -280,8 +280,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source IfNotFound,
-		reflectable_function<max>... Lambdas
-	> requires(not reflectable_function<IfNotFound, max>)
+		spread_callable<max>... Lambdas
+	> requires(not spread_callable<IfNotFound, max>)
 	inline constexpr auto make_compat_container_base(
 		allow_assume_cached_t,
 		IfNotFound&& source_if_not_found,
@@ -300,7 +300,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		map_list Map = kgr::map<>,
 		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		reflectable_function<max>... Lambdas
+		spread_callable<max>... Lambdas
 	>
 	inline constexpr auto make_compat_container_base(
 		allow_assume_cached_t,

@@ -5,14 +5,11 @@
 #include <fmt/core.h>
 #include <cassert>
 #include <iostream>
-//#include <string>
 
 /**
  * This example reflects snippets of code found in the documentation section 1: Services
  * It explains how to branch containers and operate between them.
  */
-
-//using namespace std::literals;
 
 // Camera is a user class.
 struct Camera {
@@ -21,7 +18,7 @@ struct Camera {
 
 // Scene too. User class.
 struct Scene {
-	Scene(Camera c, int w = 800, int h = 600) :
+	explicit Scene(Camera c, int w = 800, int h = 600) :
 		camera{c.position}, width{w}, height{h} {}
 	
 	void render() {

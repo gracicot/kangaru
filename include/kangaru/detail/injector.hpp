@@ -29,7 +29,7 @@ namespace kangaru::detail::injector_private {
 	template<typename Function, typename Deducer>
 		requires(callable<Function>)
 	struct spread_parameter_sequence_impl<Function, Deducer, std::index_sequence<>> {
-		static constexpr auto value = 0;
+		static constexpr auto value = std::size_t{0};
 		using type = std::index_sequence<>;
 		using return_type = decltype(std::declval<Function>()());
 	};
@@ -37,7 +37,7 @@ namespace kangaru::detail::injector_private {
 	template<typename Function, typename Deducer, std::size_t head, std::size_t... tail>
 		requires(callable_clang_22_workaround<Function, Deducer, head, tail...>)
 	struct spread_parameter_sequence_impl<Function, Deducer, std::index_sequence<head, tail...>> {
-		static constexpr auto value = 1 + sizeof...(tail);
+		static constexpr auto value = std::size_t{1} + sizeof...(tail);
 		using type = std::index_sequence<head, tail...>;
 		using return_type = decltype(
 			std::declval<Function>()(
@@ -106,10 +106,11 @@ KANGARU5_EXPORT namespace kangaru {
 	concept forwarded_injector = injector<std::remove_cvref_t<T>>;
 	
 	template<typename F, typename Parameter, std::size_t max>
-	inline constexpr auto parameter_spread_arity = detail::injector_private::spread_parameter_sequence_impl<F, Parameter, std::make_index_sequence<max>>::value;
+	using parameter_spread_call_result_t = typename detail::injector_private::spread_parameter_sequence_impl<F, Parameter, std::make_index_sequence<max>>::return_type;
 	
 	template<typename F, typename Parameter, std::size_t max>
-	using parameter_spread_call_result_t = typename detail::injector_private::spread_parameter_sequence_impl<F, Parameter, std::make_index_sequence<max>>::return_type;
+		requires(requires{ typename parameter_spread_call_result_t<F, Parameter, max>; })
+	inline constexpr auto parameter_spread_arity = detail::injector_private::spread_parameter_sequence_impl<F, Parameter, std::make_index_sequence<max>>::value;
 	
 	template<typename F, std::size_t n>
 	concept fixed_callable = forwarded_function<F> and detail::injector_private::callable_with_deducer_sequence_v<F, placeholder_deducer, std::make_index_sequence<n>>;

@@ -90,6 +90,7 @@ namespace kangaru::detail::injector_private {
 	struct call_with_deducer_sequence_result {};
 	
 	template<typename F, typename Deducer, std::size_t n, std::size_t... S>
+		requires(callable_with_deducers<F, detail::expand<Deducer, S>...>)
 	struct call_with_deducer_sequence_result<F, Deducer, n, std::index_sequence<S...>> {
 		using type = call_with_deducers_result_t<F, detail::expand<Deducer, S>...>;
 	};

@@ -87,6 +87,15 @@ namespace kangaru::detail {
 	
 	template<typename TType, typename... Ts>
 	using ttype_t = typename TType::template ttype<Ts...>::type;
+	
+	template<typename>
+	inline constexpr auto sequence_size = 0;
+	
+	template<std::size_t... S>
+	inline constexpr auto sequence_size<std::index_sequence<S...>> = sizeof...(S);
+	
+	[[noreturn]]
+	void unimplemented_noreturn();
 }
 
 KANGARU5_EXPORT namespace kangaru {

@@ -103,11 +103,11 @@ TEST_CASE("Deducer can deduce reference types", "[deducer]") {
 		static_assert(not kangaru::callable_with_deducers_returns<decltype(inject_by_rvalue), int, decltype(deducer)>);
 		static_assert(not kangaru::callable_with_deducers_returns<decltype(inject_by_rvalue_const), int, decltype(deducer)>);
 		
-		static_assert(std::same_as<void, kangaru::call_with_deducers_result<decltype(inject_by_value), decltype(deducer)>>);
-		static_assert(std::same_as<void, kangaru::call_with_deducers_result<decltype(inject_by_lvalue), decltype(deducer)>>);
-		static_assert(std::same_as<void, kangaru::call_with_deducers_result<decltype(inject_by_lvalue_const), decltype(deducer)>>);
-		static_assert(std::same_as<void, kangaru::call_with_deducers_result<decltype(inject_by_rvalue), decltype(deducer)>>);
-		static_assert(std::same_as<void, kangaru::call_with_deducers_result<decltype(inject_by_rvalue_const), decltype(deducer)>>);
+		static_assert(std::same_as<void, kangaru::call_with_deducers_result_t<decltype(inject_by_value), decltype(deducer)>>);
+		static_assert(std::same_as<void, kangaru::call_with_deducers_result_t<decltype(inject_by_lvalue), decltype(deducer)>>);
+		static_assert(std::same_as<void, kangaru::call_with_deducers_result_t<decltype(inject_by_lvalue_const), decltype(deducer)>>);
+		static_assert(std::same_as<void, kangaru::call_with_deducers_result_t<decltype(inject_by_rvalue), decltype(deducer)>>);
+		static_assert(std::same_as<void, kangaru::call_with_deducers_result_t<decltype(inject_by_rvalue_const), decltype(deducer)>>);
 		
 		SECTION("Exclude deducer excludes a particular deduction") {
 			auto deducer = kangaru::exclude_deduction<injected&>(kangaru::basic_deducer<decltype(source)&>{source});

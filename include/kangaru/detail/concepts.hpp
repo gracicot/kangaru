@@ -59,7 +59,9 @@ KANGARU5_EXPORT namespace kangaru {
 	concept function_object = movable_object<T>;
 	
 	template<typename T>
-	concept forwarded_function_object = function_object<std::remove_cvref_t<T>>;
+	concept forwarded_function =
+		   function_object<std::remove_cvref_t<T>>
+		or std::is_function_v<std::remove_cvref_t<T>>;
 	
 	template<typename T, typename Self>
 	concept not_self = unqualified_object<Self> and different_from<std::decay_t<T>, Self>;
@@ -72,6 +74,9 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<typename T>
 	concept pointer_to_member_function = pointer_to_member<T> and std::is_member_function_pointer_v<T>;
+	
+	template<typename T>
+	concept pointer_to_data_member = pointer_to_member<T> and std::is_member_object_pointer_v<T>;
 	
 	template<typename T>
 	concept type_predicate = function_object<T> and std::default_initializable<T> and not pointer<T>;
@@ -92,7 +97,7 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	// Matches more our usage of syntax for function calling
 	template<typename F, typename... Args>
-	concept callable = requires(F&& f, Args&&... args) {
+	concept callable = forwarded_function<F> and requires(F&& f, Args&&... args) {
 		KANGARU5_FWD(f)(KANGARU5_FWD(args)...);
 	};
 	
@@ -104,7 +109,7 @@ KANGARU5_EXPORT namespace kangaru {
 		};
 	
 	template<typename F, typename T, typename... Args>
-	concept callable_template_1t = requires(F&& f, Args&&... args) {
+	concept callable_template_1t = forwarded_function<F> and requires(F&& f, Args&&... args) {
 		KANGARU5_FWD(f).template operator()<T>(KANGARU5_FWD(args)...);
 	};
 	

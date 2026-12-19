@@ -195,7 +195,6 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(
 				    std::derived_from<std::remove_cvref_t<Self>, with_cache_asymmetric>
 				and not std::is_const_v<std::remove_reference_t<Self>>
-				and cache_map_stores<std::remove_cvref_t<Self>, T>
 				and requires{ typename CacheFrom<T>; }
 				and (
 					   std::same_as<mapped_type, CacheFrom<T>>
@@ -302,6 +301,7 @@ KANGARU5_EXPORT namespace kangaru {
 				detail::forward_like_t<T, Value>&&,
 				std::remove_reference_t<Value>
 			>;
+			static_assert(callable_template_1t<SecondStep const&, injected_type, Value&, decltype((Cache::source))>);
 			void(std::as_const(second_step).template operator()<injected_type>(value, Cache::source));
 		}
 		

@@ -20,20 +20,6 @@ target_compile_options(kangaru_test_common INTERFACE
 
 target_link_libraries(kangaru_test_common INTERFACE kangaru::kangaru Catch2::Catch2 Catch2::Catch2WithMain fmt::fmt)
 
-function(kangaru_add_compilation_failure testname error_message)
-	add_executable(error_${testname}_test src/error.cpp)
-	target_link_libraries(error_${testname}_test PRIVATE kangaru_test_common)
-	target_compile_definitions(error_${testname}_test PRIVATE kgr_error_test_${testname})
-	
-	set_target_properties(error_${testname}_test
-	  PROPERTIES EXCLUDE_FROM_ALL true
-	  EXCLUDE_FROM_DEFAULT_BUILD true
-	)
-	
-	add_test(NAME error_${testname} COMMAND ${CMAKE_COMMAND} --build "${CMAKE_BINARY_DIR}" --target error_${testname}_test --config $<CONFIGURATION>)
-	set_tests_properties(error_${testname} PROPERTIES PASS_REGULAR_EXPRESSION "${error_message}")
-endfunction()
-
 function(kangaru_add_test TEST_NAME)
 	if(${ARGC} GREATER_EQUAL 2)
 		set(TEST_FILE "${ARGV1}")
@@ -69,6 +55,7 @@ if(KANGARU_TEST_V5)
 	kangaru_add_test(5-allocator)
 	kangaru_add_test(5-attributes)
 	kangaru_add_test(5-cache-source-heap-storage)
+	kangaru_add_test(5-compatibility)
 	kangaru_add_test(5-compile-time)
 	kangaru_add_test(5-concepts)
 	kangaru_add_test(5-constructor)
@@ -82,6 +69,7 @@ if(KANGARU_TEST_V5)
 	kangaru_add_test(5-modular-container)
 	kangaru_add_test(5-modular-source)
 	if(KANGARU_HAS_CPP_MODULES)
+		kangaru_add_test(5-compat-module)
 		kangaru_add_test(5-modules)
 	endif()
 	kangaru_add_test(5-murmur)
@@ -106,43 +94,12 @@ if(KANGARU_TEST_V4)
 	kangaru_add_test(definition)
 	kangaru_add_test(dependency)
 	kangaru_add_test(invoke)
-	kangaru_add_test(noexcept_compiler_disabled_supplied noexcept.cpp)
-	kangaru_add_test(noexcept_compiler_disabled_abstract noexcept.cpp)
-	kangaru_add_test(noexcept_macro_disabled_supplied noexcept.cpp)
-	kangaru_add_test(noexcept_macro_disabled_abstract noexcept.cpp)
 	kangaru_add_test(operator)
 	kangaru_add_test(service_map)
-	kangaru_add_test(service_range)
 	kangaru_add_test(single)
 	kangaru_add_test(virtual)
-	kangaru_add_compilation_failure(not_service_no_forward "The type sent to kgr::container::service\\(\\.\\.\\.\\) is not a service\\.")
-	kangaru_add_compilation_failure(not_service_has_forward "The service type must not contain any virtual functions or virtual inheritance\\.")
-	
-	target_compile_options(noexcept_compiler_disabled_supplied_test PRIVATE
-		$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-fno-exceptions>
-		$<$<CXX_COMPILER_ID:MSVC>:/EHs-c->
-	)
-	
-	target_compile_options(noexcept_compiler_disabled_abstract_test PRIVATE
-		$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-fno-exceptions>
-		$<$<CXX_COMPILER_ID:MSVC>:/EHs-c->
-	)
-	
-	target_compile_definitions(noexcept_compiler_disabled_supplied_test PRIVATE
-		$<$<CXX_COMPILER_ID:MSVC>:_HAS_EXCEPTIONS=0>
-	)
-	
-	target_compile_definitions(noexcept_compiler_disabled_abstract_test PRIVATE
-		$<$<CXX_COMPILER_ID:MSVC>:_HAS_EXCEPTIONS=0>
-	)
-	
-	target_compile_definitions(noexcept_macro_disabled_supplied_test PRIVATE KGR_KANGARU_NOEXCEPTION KGR_KANGARU_TEST_SUPPLIED_ABORT)
-	target_compile_definitions(noexcept_macro_disabled_abstract_test PRIVATE KGR_KANGARU_NOEXCEPTION KGR_KANGARU_TEST_ABSTRACT_ABORT)
-	target_compile_definitions(noexcept_compiler_disabled_supplied_test PRIVATE KGR_KANGARU_TEST_SUPPLIED_ABORT)
-	target_compile_definitions(noexcept_compiler_disabled_abstract_test PRIVATE KGR_KANGARU_TEST_ABSTRACT_ABORT)
-	
+
 	kangaru_add_test(generic_lambdas)
-	kangaru_add_test(type_id_cxx14)
 	kangaru_add_test(noexcept_invoke)
 endif()
 

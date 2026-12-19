@@ -105,7 +105,7 @@ namespace kangaru::detail::source_private {
 
 KANGARU5_EXPORT namespace kangaru {
 	inline namespace niebloid {
-		using namespace detail::source_private::niebloid;
+		using detail::source_private::niebloid::provide;
 	}
 	
 	template<typename Source, typename T>
@@ -156,6 +156,20 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	struct none_source {};
 	static_assert(source<none_source>);
+	
+	struct placeholder_source {
+		template<injectable T>
+		auto provide() const -> T {
+			detail::unimplemented_noreturn();
+		}
+	};
+	
+	template<injectable T>
+	struct placeholder_source_of {
+		auto provide() const -> T {
+			detail::unimplemented_noreturn();
+		}
+	};
 	
 	template<forwarded_wrapping_source Source>
 	using forwarded_wrapped_source_t = decltype((std::declval<Source&&>().source))&&;

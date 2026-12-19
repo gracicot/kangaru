@@ -42,9 +42,10 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 		template<typename... Args>
 			requires(constructor_callable<Type, Args&&...>)
 		explicit(sizeof...(Args) == 0) constexpr generic_service(in_place_t, Args&&... args) :
-			object{KANGARU5_NO_ADL(constructor<Type>)(KANGARU5_FWD(args)...)} {}
+			object(KANGARU5_NO_ADL(constructor<Type>)(KANGARU5_FWD(args)...)) {}
 		
-		template<typename... Args> requires(constructor_callable<Type, Args&&...>)
+		template<typename... Args>
+			requires(constructor_callable<Type, Args&&...>)
 		constexpr void emplace(Args&&... args) {
 			std::construct_at(std::addressof(object), KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
 		}
@@ -151,46 +152,84 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 	struct unique_service;
 	
 	template<typename Type, typename... Deps>
-	struct unique_service<Type, dependency<Deps...>> : generic_service<std::unique_ptr<Type>> {
-		using generic_service<std::unique_ptr<Type>>::generic_service;
+	struct unique_service<Type, dependency<Deps...>> {
+		unique_service() = default;
 		
-		template<typename... Args> requires(std::constructible_from<Type, service_type<Deps>..., Args...>)
-		static constexpr auto construct(inject_t<Deps>... deps, Args&&... args) -> inject_result<std::unique_ptr<Type>>
-		{
-			return inject(std::make_unique<Type>(deps.forward()..., KANGARU5_FWD(args)...));
+		template<typename... Args>
+			requires(constructor_callable<Type, Args&&...>)
+		explicit(sizeof...(Args) == 0) constexpr unique_service(in_place_t, Args&&... args) :
+			_instance{std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...))} {}
+		
+		template<typename... Args>
+			requires(constructor_callable<Type, Args&&...>)
+		void emplace(Args&&... args) {
+			_instance = std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
+		}
+		
+		template<forwarded<std::unique_ptr<Type>> Arg>
+			requires(std::assignable_from<std::unique_ptr<Type>&, Arg&&>)
+		void emplace(Arg&& instance) {
+			_instance = std::move(instance);
+		}
+		
+		template<typename... Args>
+		static constexpr auto construct(kgr::inject_t<Deps>... deps, Args&&... args) -> kgr::inject_result<kgr::service_type<Deps>..., Args...> {
+			return kgr::inject(deps.forward()..., KANGARU5_FWD(args)...);
 		}
 		
 		constexpr auto forward() -> std::unique_ptr<Type> {
-			return std::move(this->instance());
+			return std::move(_instance);
 		}
 		
 		template<typename T, typename... Args>
 		constexpr auto call(T method, Args&&... args) -> std::invoke_result_t<T, Type&, Args...> {
-			return std::invoke(method, *this->instance(), KANGARU5_FWD(args)...);
+			return std::invoke(method, *_instance, KANGARU5_FWD(args)...);
 		}
+		
+	private:
+		std::unique_ptr<Type> _instance;
 	};
 	
 	template<typename, typename = dependency<>>
 	struct shared_service;
 	
 	template<typename Type, typename... Deps>
-	struct shared_service<Type, dependency<Deps...>> : generic_service<std::shared_ptr<Type>>, single {
-		using generic_service<std::shared_ptr<Type>>::generic_service;
+	struct shared_service<Type, dependency<Deps...>> : single {
+		shared_service() = default;
 		
-		template<typename... Args> requires(std::constructible_from<Type, service_type<Deps>..., Args...>)
-		static constexpr auto construct(inject_t<Deps>... deps, Args&&... args) -> inject_result<std::shared_ptr<Type>>
-		{
-			return inject(std::make_shared<Type>(deps.forward()..., KANGARU5_FWD(args)...));
+		template<typename... Args>
+			requires(constructor_callable<Type, Args&&...>)
+		explicit(sizeof...(Args) == 0) constexpr shared_service(in_place_t, Args&&... args) :
+			_instance{std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...))} {}
+		
+		template<typename... Args>
+			requires(constructor_callable<Type, Args&&...>)
+		void emplace(Args&&... args) {
+			_instance = std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
+		}
+		
+		template<forwarded<std::shared_ptr<Type>> Arg>
+			requires(std::assignable_from<std::shared_ptr<Type>&, Arg&&>)
+		void emplace(Arg&& instance) {
+			_instance = KANGARU5_FWD(instance);
+		}
+		
+		template<typename... Args>
+		static constexpr auto construct(kgr::inject_t<Deps>... deps, Args&&... args) -> kgr::inject_result<kgr::service_type<Deps>..., Args...> {
+			return kgr::inject(deps.forward()..., KANGARU5_FWD(args)...);
 		}
 		
 		constexpr auto forward() -> std::shared_ptr<Type> {
-			return this->instance();
+			return _instance;
 		}
 		
 		template<typename T, typename... Args>
 		constexpr auto call(T method, Args&&... args) -> std::invoke_result_t<T, Type&, Args...> {
-			return std::invoke(method, *this->instance(), KANGARU5_FWD(args)...);
+			return std::invoke(method, *_instance, KANGARU5_FWD(args)...);
 		}
+		
+	private:
+		std::shared_ptr<Type> _instance;
 	};
 	
 	template<typename Type>

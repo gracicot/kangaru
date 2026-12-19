@@ -4,6 +4,7 @@
 #include "service_map.hpp"
 #include "single.hpp"
 #include "container.hpp"
+#include "injection.hpp"
 #include "service_adapter.hpp"
 #include "construct_function.hpp"
 
@@ -128,8 +129,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 	struct intrinsic_service {
 		explicit constexpr intrinsic_service(kgr::in_place_t, Type object) : object{std::move(object)} {}
 		
-		static constexpr auto construct(Type object) {
-			return inject(object);
+		static constexpr auto construct(Type object) -> kgr::inject_result<Type> {
+			return kgr::inject(object);
 		}
 		
 		constexpr auto forward() const -> Type {
@@ -145,8 +146,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 	struct intrinsic_service<Type> {
 		explicit constexpr intrinsic_service(kgr::in_place_t, Type* object) : object{object} {}
 		
-		static constexpr auto construct(Type object) {
-			return inject(std::addressof(object));
+		static constexpr auto construct(Type object) -> kgr::inject_result<Type*> {
+			return kgr::inject(std::addressof(object));
 		}
 		
 		constexpr auto forward() const -> Type {

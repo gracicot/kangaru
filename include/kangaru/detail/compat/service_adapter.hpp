@@ -83,21 +83,6 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		// autocall attribute defined in autocall.hpp
 	};
 	
-	template<source Source>
-	struct with_service_adapter {
-		template<injectable T, forwarded<with_service_adapter> Self>
-			requires(service_definition<std::remove_cvref_t<T>> and wrapping_source_of<Self, T>)
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
-			if constexpr (reference<T>) {
-				return kangaru::provide<detail::forward_like_t<T, service_adapter<std::remove_cvref_t<T>>>>(KANGARU5_FWD(source).source).service;
-			} else {
-				return kangaru::provide<service_adapter<T>>(KANGARU5_FWD(source).source).service;
-			}
-		}
-		
-		Source source;
-	};
-	
 	namespace kgr {
 		template<typename T>
 		using service_type = decltype(std::declval<T>().forward());

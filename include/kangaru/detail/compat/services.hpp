@@ -158,18 +158,18 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 		template<typename... Args>
 			requires(constructor_callable<Type, Args&&...>)
 		explicit(sizeof...(Args) == 0) constexpr unique_service(in_place_t, Args&&... args) :
-			_instance{std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...))} {}
+			object{std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...))} {}
 		
 		template<typename... Args>
 			requires(constructor_callable<Type, Args&&...>)
 		void emplace(Args&&... args) {
-			_instance = std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
+			object = std::make_unique<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
 		}
 		
 		template<forwarded<std::unique_ptr<Type>> Arg>
 			requires(std::assignable_from<std::unique_ptr<Type>&, Arg&&>)
 		void emplace(Arg&& instance) {
-			_instance = std::move(instance);
+			object = std::move(instance);
 		}
 		
 		template<typename... Args>
@@ -178,16 +178,21 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 		}
 		
 		constexpr auto forward() -> std::unique_ptr<Type> {
-			return std::move(_instance);
+			return std::move(object);
 		}
 		
 		template<typename T, typename... Args>
 		constexpr auto call(T method, Args&&... args) -> std::invoke_result_t<T, Type&, Args...> {
-			return std::invoke(method, *_instance, KANGARU5_FWD(args)...);
+			return std::invoke(method, *object, KANGARU5_FWD(args)...);
+		}
+		
+	protected:
+		constexpr auto instance() -> std::unique_ptr<Type>& {
+			return object;
 		}
 		
 	private:
-		std::unique_ptr<Type> _instance;
+		std::unique_ptr<Type> object;
 	};
 	
 	template<typename, typename = dependency<>>
@@ -200,18 +205,18 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 		template<typename... Args>
 			requires(constructor_callable<Type, Args&&...>)
 		explicit(sizeof...(Args) == 0) constexpr shared_service(in_place_t, Args&&... args) :
-			_instance{std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...))} {}
+			object{std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...))} {}
 		
 		template<typename... Args>
 			requires(constructor_callable<Type, Args&&...>)
 		void emplace(Args&&... args) {
-			_instance = std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
+			object = std::make_shared<Type>(KANGARU5_NO_ADL(construct_in_place<Type>)(KANGARU5_FWD(args)...));
 		}
 		
 		template<forwarded<std::shared_ptr<Type>> Arg>
 			requires(std::assignable_from<std::shared_ptr<Type>&, Arg&&>)
 		void emplace(Arg&& instance) {
-			_instance = KANGARU5_FWD(instance);
+			object = KANGARU5_FWD(instance);
 		}
 		
 		template<typename... Args>
@@ -220,16 +225,21 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 		}
 		
 		constexpr auto forward() -> std::shared_ptr<Type> {
-			return _instance;
+			return object;
 		}
 		
 		template<typename T, typename... Args>
 		constexpr auto call(T method, Args&&... args) -> std::invoke_result_t<T, Type&, Args...> {
-			return std::invoke(method, *_instance, KANGARU5_FWD(args)...);
+			return std::invoke(method, *object, KANGARU5_FWD(args)...);
+		}
+		
+	protected:
+		constexpr auto instance() -> std::shared_ptr<Type>& {
+			return object;
 		}
 		
 	private:
-		std::shared_ptr<Type> _instance;
+		std::shared_ptr<Type> object;
 	};
 	
 	template<typename Type>

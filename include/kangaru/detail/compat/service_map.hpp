@@ -79,12 +79,12 @@ namespace kangaru::compat::detail::service_map_private {
 	template<typename Map>
 	struct service_map_function {
 		template<typename Arg>
-		auto operator()(Arg&& arg) const -> decltype(service_map(std::declval<Arg>(), std::declval<kgr::map_t<Map>>()));
+		auto operator()(Arg&& arg) const -> decltype(service_map(KANGARU5_NO_ADL(declval<Arg>)(), KANGARU5_NO_ADL(declval<kgr::map_t<Map>>)()));
 	};
 	
 	struct unnamed_service_map_function {
 		template<typename Arg>
-		auto operator()(Arg&& arg) const -> decltype(service_map(std::declval<Arg>()));
+		auto operator()(Arg&& arg) const -> decltype(service_map(KANGARU5_NO_ADL(declval<Arg>)()));
 	};
 	
 	template<typename T>
@@ -137,9 +137,9 @@ namespace kangaru::compat::detail::service_map_private {
 	
 	template<typename T>
 	concept mapped_unnamed =
-		   mapped_unnamed_ref_mutable<T>
-		or mapped_unnamed_ref_const<T>
-		or mapped_unnamed_prvalue<T>;
+		   mapped_unnamed_prvalue<T>
+		or mapped_unnamed_ref_mutable<T>
+		or mapped_unnamed_ref_const<T>;
 	
 	template<typename T, typename Map>
 	concept mapped_named_prvalue =
@@ -178,16 +178,54 @@ namespace kangaru::compat::detail::service_map_private {
 		or mapped_named_prvalue<T, Map>;
 	
 	template<typename T>
-	using service_map_result_t = detail::call_result_t<
-		unnamed_service_map_function,
-		T
-	>;
+	struct unnamed_service_map_result {};
+	
+	template<typename T>
+		requires(mapped_unnamed_prvalue<T>)
+	struct unnamed_service_map_result<T> {
+		using type = call_result_t<unnamed_service_map_function, prvalue_service_map_deducer<T>>;
+	};
+	
+	template<typename T>
+		requires(not mapped_unnamed_prvalue<T> and mapped_unnamed_ref_mutable<T>)
+	struct unnamed_service_map_result<T> {
+		using type = call_result_t<unnamed_service_map_function, ref_mutable_service_map_deducer<T>>;
+	};
+	
+	template<typename T>
+		requires(not mapped_unnamed_prvalue<T> and not mapped_unnamed_ref_mutable<T> and mapped_unnamed_ref_const<T>)
+	struct unnamed_service_map_result<T> {
+		using type = call_result_t<unnamed_service_map_function, ref_const_service_map_deducer<T>>;
+	};
+	
+	template<typename T>
+		requires(mapped_unnamed<T>)
+	using unnamed_service_map_result_t = typename unnamed_service_map_result<T>::type;
 	
 	template<typename T, typename Map>
-	using named_service_map_result_t = detail::call_result_t<
-		service_map_function<Map>,
-		T
-	>;
+	struct named_service_map_result {};
+	
+	template<typename T, typename Map>
+		requires(mapped_named_prvalue<T, Map>)
+	struct named_service_map_result<T, Map> {
+		using type = call_result_t<service_map_function<Map>, prvalue_service_map_deducer<T>>;
+	};
+	
+	template<typename T, typename Map>
+		requires(not mapped_named_prvalue<T, Map> and mapped_named_ref_mutable<T, Map>)
+	struct named_service_map_result<T, Map> {
+		using type = call_result_t<service_map_function<Map>, ref_mutable_service_map_deducer<T>>;
+	};
+	
+	template<typename T, typename Map>
+		requires(not mapped_named_prvalue<T, Map> and not mapped_named_ref_mutable<T, Map> and mapped_named_ref_const<T, Map>)
+	struct named_service_map_result<T, Map> {
+		using type = call_result_t<service_map_function<Map>, ref_const_service_map_deducer<T>>;
+	};
+	
+	template<typename T, typename Map>
+		requires(mapped_named<T, Map>)
+	using named_service_map_result_t = typename named_service_map_result<T, Map>::type;
 	
 	template<typename T, typename>
 	struct lookup_map {};
@@ -211,7 +249,7 @@ namespace kangaru::compat::detail::service_map_private {
 	template<typename T>
 		requires(not mapped_named<T, void> and mapped_unnamed<T>)
 	struct lookup_map<T, kgr::map<>> {
-		using type = evaluate_indirect_map_t<service_map_result_t<T>, T>;
+		using type = evaluate_indirect_map_t<unnamed_service_map_result_t<T>, T>;
 	};
 	
 	template<typename T, typename Map>

@@ -5,6 +5,7 @@
 #include "concepts.hpp"
 #include "utility.hpp"
 #include "attributes.hpp"
+#include "in_place.hpp"
 
 #ifndef KANGARU5_MODULES
 #include <concepts>
@@ -99,7 +100,7 @@ namespace kangaru::detail::source_private {
 	
 	template<typename F>
 	struct deduced_source_type_impl<in_place_construct<F>> {
-		using type = detail::call_result_t<F>;
+		using type = call_result_t<F>;
 	};
 }
 

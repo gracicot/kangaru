@@ -361,7 +361,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					service_adapter<Service>,
-					detail::call_result_t<make_service_injector_function, decltype(detail::container_source(*this, state))>,
+					call_result_t<make_service_injector_function, decltype(detail::container_source(*this, state))>,
 					Args&&...
 				>
 			)
@@ -378,15 +378,15 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 		template<map_list Map = map<>, typename Function, typename... Args>
 			requires(not map_list<Function>)
 		constexpr auto invoke(Function&& function, Args&&... args)
-			-> detail::call_result_t<
+			-> call_result_t<
 				detail::inject_with_additional_args_function,
-				detail::call_result_t<make_service_injector_function, decltype(detail::make_source_with_service_map_lookup_from_container_source<Map>(*this, state))>,
+				call_result_t<make_service_injector_function, decltype(detail::make_source_with_service_map_lookup_from_container_source<Map>(*this, state))>,
 				Function&&,
 				Args&&...
 			>
 			requires(
 				detail::inject_with_additional_args_callable<
-					detail::call_result_t<make_service_injector_function, decltype(detail::make_source_with_service_map_lookup_from_container_source<Map>(*this, state))>,
+					call_result_t<make_service_injector_function, decltype(detail::make_source_with_service_map_lookup_from_container_source<Map>(*this, state))>,
 					Function&&,
 					Args&&...
 				>
@@ -430,7 +430,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					service_adapter<Service>,
-					detail::call_result_t<make_service_injector_function, decltype(detail::container_source(*this, state))>,
+					call_result_t<make_service_injector_function, decltype(detail::container_source(*this, state))>,
 					Args&&...
 				>
 			)
@@ -447,7 +447,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 			requires(
 				detail::inject_constructor_with_additional_args_callable<
 					service_adapter<Service>,
-					detail::call_result_t<make_service_injector_function, decltype(detail::container_source(*this, state))>,
+					call_result_t<make_service_injector_function, decltype(detail::container_source(*this, state))>,
 					Args&&...
 				>
 			)

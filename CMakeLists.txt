@@ -98,7 +98,6 @@ PUBLIC FILE_SET HEADERS
 		include/kangaru/detail/source_types.hpp
 		include/kangaru/detail/source_wrappers.hpp
 		include/kangaru/detail/type_id.hpp
-		include/kangaru/detail/type_traits.hpp
 		include/kangaru/detail/undef.hpp
 		include/kangaru/detail/utility.hpp
 )

@@ -7,6 +7,7 @@
 #include "source_wrappers.hpp"
 #include "utility.hpp"
 #include "incremental_source.hpp"
+#include "in_place.hpp"
 #include "recursive_source.hpp"
 #include "injector.hpp"
 
@@ -28,26 +29,30 @@ namespace kangaru::detail::modular_container_private {
 		constexpr auto operator()(Source&& source) && ->
 			with_source_reference_wrapping<
 				reference_source<
-					detail::call_result_t<
-						detail::call_result_t<
+					call_result_t<
+						call_result_t<
 							make_strict_optional_injector_function,
-							with_recursion<
-								with_construction<std::remove_reference_t<Source>, Construction>
+							ref_result_t<
+								with_recursion<
+									with_construction<std::remove_reference_t<Source>, Construction>
+								> const&
 							>
-						>,
-						Function
+						>&,
+						Function&&
 					>
 				>
 			>
 		requires(
 			callable<
-				detail::call_result_t<
+				call_result_t<
 					make_strict_optional_injector_function,
-					with_recursion<
-						with_construction<std::remove_reference_t<Source>, Construction>
+					ref_result_t<
+						with_recursion<
+							with_construction<std::remove_reference_t<Source>, Construction>
+						> const&
 					>
-				>,
-				Function
+				>&,
+				Function&&
 			>
 		) {
 			auto const injection_source = with_recursion{with_construction{KANGARU5_FWD(source), construction}};

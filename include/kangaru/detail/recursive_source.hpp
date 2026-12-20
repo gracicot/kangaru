@@ -7,11 +7,12 @@
 #include "constructor.hpp"
 #include "injector.hpp"
 #include "attributes.hpp"
+#include "in_place.hpp"
 #include "source.hpp"
 #include "source_wrappers.hpp"
 #include "source_reference_wrapper.hpp"
 #include "source_rebind.hpp"
-#include "type_traits.hpp"
+#include "utility.hpp"
 
 #ifndef KANGARU5_MODULES
 #include <type_traits>
@@ -48,7 +49,7 @@ KANGARU5_EXPORT namespace kangaru {
 			make_injector{std::move(make_injector)} {}
 		
 		template<unqualified_object T, forwarded_source Source>
-			requires(callable<detail::call_result_t<MakeInjector const&, Source&&>, non_default_constructor_function<T>>)
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, non_default_constructor_function<T>>)
 		constexpr auto operator()(Source&& source) const -> T {
 			return make_injector(KANGARU5_FWD(source))(non_default_constructor_function<T>{});
 		}
@@ -154,7 +155,7 @@ KANGARU5_EXPORT namespace kangaru {
 			make_injector{std::move(make_injector)} {}
 		
 		template<unqualified_object T, forwarded_source Source>
-			requires(callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_function<T>>)
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, constructor_function<T>>)
 		constexpr auto operator()(Source&& source) const -> T {
 			return make_injector(KANGARU5_FWD(source))(constructor_function<T>{});
 		}
@@ -372,7 +373,7 @@ KANGARU5_EXPORT namespace kangaru {
 			make_injector{std::move(make_injector)} {}
 		
 		template<unqualified_object T, forwarded_source Source>
-			requires(callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_type<T>>)
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, constructor_type<T>>)
 		constexpr auto operator()(Source&& source) const -> T {
 			return make_injector(KANGARU5_FWD(source))(constructor_type<T>{});
 		}
@@ -395,7 +396,7 @@ KANGARU5_EXPORT namespace kangaru {
 			make_injector{std::move(make_injector)} {}
 		
 		template<injectable T, forwarded_source Source>
-			requires(different_from<T, Type> and callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
+			requires(different_from<T, Type> and callable<call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
 		auto operator()(Source&& source) const -> T;
 		
 	private:
@@ -417,7 +418,7 @@ KANGARU5_EXPORT namespace kangaru {
 			make_injector{std::move(make_injector)} {}
 		
 		template<injectable T, forwarded_source Source>
-			requires(callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
 		auto operator()(Source&& source) const -> T;
 		
 	private:

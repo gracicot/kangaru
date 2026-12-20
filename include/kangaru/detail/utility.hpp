@@ -2,9 +2,6 @@
 #define KANGARU5_DETAIL_UTILITY_HPP
 // IWYU pragma: private, include <kangaru/kangaru.hpp>
 
-#include "concepts.hpp"
-#include "type_traits.hpp"
-
 #ifndef KANGARU5_MODULES
 #include <type_traits>
 #include <utility>
@@ -22,14 +19,6 @@ namespace kangaru::detail {
 		struct make_sequence_tuple_impl<std::index_sequence<S...>> {
 			using type = std::tuple<std::integral_constant<std::size_t, S>...>;
 		};
-		
-		template<unqualified_object T>
-		struct function_returning_type {
-			auto operator()() const -> T;
-		};
-		
-		[[noreturn]]
-		extern auto nonconsteval() -> void; // Left unimplemented
 	}
 	
 	template<typename T, typename U> [[nodiscard]]
@@ -50,8 +39,13 @@ namespace kangaru::detail {
 		}
 	}
 	
-	template<typename T = void> [[noreturn]]
-	consteval inline auto noreturn() -> T { utility_private::nonconsteval(); }
+	[[noreturn]]
+	void unimplemented_noreturn();
+	
+	template<typename T>
+	auto declval() -> T {
+		KANGARU5_NO_ADL(unimplemented_noreturn)();
+	}
 	
 	template<typename T>
 	auto decay_copy(T&& v) -> std::decay_t<T> {
@@ -93,48 +87,27 @@ namespace kangaru::detail {
 	
 	template<std::size_t... S>
 	inline constexpr auto sequence_size<std::index_sequence<S...>> = sizeof...(S);
+
+	// Faster conditional implementation
+	template<bool b>
+	struct conditional;
+
+	template<>
+	struct conditional<true> {
+		template<typename A, typename>
+		using type = A;
+	};
+
+	template<>
+	struct conditional<false> {
+		template<typename, typename B>
+		using type = B;
+	};
 	
-	[[noreturn]]
-	void unimplemented_noreturn();
+	template<bool condition, typename A, typename B>
+	using conditional_t = typename conditional<condition>::template type<A, B>;
 }
 
-KANGARU5_EXPORT namespace kangaru {
-	template<callable F> requires(unqualified_object<detail::call_result_t<F>>)
-	struct in_place_construct {
-		explicit constexpr in_place_construct(F function) : function(std::move(function)) {}
-		
-		constexpr operator detail::call_result_t<F>() && {
-			return std::move(function)();
-		}
-		
-	private:
-		F function;
-	};
-	
-	template<typename T>
-	concept in_place_constructible =
-		    unqualified_object<T>
-		and std::constructible_from<
-			T,
-			in_place_construct<detail::utility_private::function_returning_type<T>>
-		>;
-	
-	template<typename>
-	struct in_place_construct_result {};
-	
-	template<callable F>
-	struct in_place_construct_result<in_place_construct<F>> {
-		using type = detail::call_result_t<F>;
-	};
-	
-	template<typename F>
-	using in_place_construct_result_t = typename in_place_construct_result<F>::type;
-	
-	template<typename F>
-	constexpr auto materialize_in_place(in_place_construct<F> in_place) -> detail::call_result_t<F> {
-		return std::move(in_place);
-	}
-}
 
 #include "undef.hpp"
 

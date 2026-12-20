@@ -499,7 +499,7 @@ KANGARU5_EXPORT namespace kangaru {
 			
 			template<deducer... Deducers>
 			constexpr auto operator()(Deducers... deduce) const
-				-> detail::call_result_t<F&&, exclude_deducer<decltype(deduce), T>...>
+				-> call_result_t<F&&, exclude_deducer<decltype(deduce), T>...>
 			// TODO: It seems we need to check the return type here but it's a bit unclear why.
 			//       Skipping this check or putting this check anywhere else completely fails.
 			requires(
@@ -539,42 +539,42 @@ KANGARU5_EXPORT namespace kangaru {
 			function{std::move(function)},
 			make_injector{std::move(make_injector)} {}
 		
-		template<forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&>)
-		constexpr auto operator()(Source&& source) & -> detail::call_result_t<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&> {
+		template<forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&>)
+		constexpr auto operator()(Source&& source) & -> call_result_t<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&> {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(function);
 		}
 		
-		template<forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&&>)
-		constexpr auto operator()(Source&& source) && -> detail::call_result_t<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&&> {
+		template<forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&&>)
+		constexpr auto operator()(Source&& source) && -> call_result_t<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function&&> {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(std::move(function));
 		}
 		
-		template<forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&>)
-		constexpr auto operator()(Source&& source) const& -> detail::call_result_t<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&> {
+		template<forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&>)
+		constexpr auto operator()(Source&& source) const& -> call_result_t<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&> {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(function);
 		}
 		
-		template<forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&&>)
-		constexpr auto operator()(Source&& source) const&& -> detail::call_result_t<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&&> {
+		template<forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&&>)
+		constexpr auto operator()(Source&& source) const&& -> call_result_t<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, Function const&&> {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(std::move(function));
 		}
 		
-		template<injectable T, forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function&>>)
+		template<injectable T, forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function&>>)
 		constexpr auto operator()(Source&& source) & -> T {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(template_call<T, Function&>{function});
 		}
 		
-		template<injectable T, forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function&&>>)
+		template<injectable T, forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function&&>>)
 		constexpr auto operator()(Source&& source) && -> T {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(template_call<T, Function&&>{std::move(function)});
 		}
 		
-		template<injectable T, forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function const&>>)
+		template<injectable T, forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function const&>>)
 		constexpr auto operator()(Source&& source) const& -> T {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(template_call<T, Function const&>{function});
 		}
 		
-		template<injectable T, forwarded_source Source> requires(callable<detail::call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function const&&>>)
+		template<injectable T, forwarded_source Source> requires(callable<call_result_t<MakeInjector const&, fwd_ref_result_t<Source&&>>, template_call<T, Function const&&>>)
 		constexpr auto operator()(Source&& source) const&& -> T {
 			return std::as_const(make_injector)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))(template_call<T, Function const&&>{std::move(function)});
 		}

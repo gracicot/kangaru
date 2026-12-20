@@ -64,7 +64,7 @@ namespace kangaru::compat::detail {
 		and forwarded_source<Source>
 		and not pointer_to_data_member<typename Function::value_type>
 		and callable<
-			detail::call_result_t<make_service_injector_function, make_source_from_mapped_container_or_fwd_ref_result_t<typename Service::map, Source&&>>,
+			call_result_t<make_service_injector_function, make_source_from_mapped_container_or_fwd_ref_result_t<typename Service::map, Source&&>>,
 			service_call_function<Service, Function>
 		>;
 	

@@ -2,6 +2,8 @@
 #define KANGARU5_DETAIL_CONCEPTS_HPP
 // IWYU pragma: private, include <kangaru/kangaru.hpp>
 
+#include "utility.hpp"
+
 #ifndef KANGARU5_MODULES
 #include <concepts>
 #include <type_traits>
@@ -97,28 +99,36 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	// Matches more our usage of syntax for function calling
 	template<typename F, typename... Args>
-	concept callable = forwarded_function<F> and requires(F&& f, Args&&... args) {
-		KANGARU5_FWD(f)(KANGARU5_FWD(args)...);
+	concept callable = forwarded_function<F> and requires(F&& f) {
+		KANGARU5_FWD(f)(detail::declval<Args>()...);
 	};
 	
 	template<typename R, typename F, typename... Args>
 	concept callable_returns =
 		    callable<F, Args...>
-		and requires(F&& f, Args&&... args) {
-			{ KANGARU5_FWD(f)(KANGARU5_FWD(args)...) } -> std::same_as<R>;
+		and requires(F&& f) {
+			{ KANGARU5_FWD(f)(detail::declval<Args>()...) } -> std::same_as<R>;
 		};
 	
 	template<typename F, typename T, typename... Args>
 	concept callable_template_1t = forwarded_function<F> and requires(F&& f, Args&&... args) {
-		KANGARU5_FWD(f).template operator()<T>(KANGARU5_FWD(args)...);
+		KANGARU5_FWD(f).template operator()<T>(detail::declval<Args>()...);
 	};
 	
 	template<typename R, typename F, typename T, typename...Args>
 	concept callable_template_1t_returns =
 		    callable_template_1t<F, T, Args...>
-		and requires(F&& f, Args&&... args) {
-			{ KANGARU5_FWD(f).template operator()<T>(KANGARU5_FWD(args)...) } -> std::same_as<R>;
+		and requires(F&& f) {
+			{ KANGARU5_FWD(f).template operator()<T>(detail::declval<Args>()...) } -> std::same_as<R>;
 		};
+	
+	template<typename F, typename... Args>
+		requires(callable<F, Args...>)
+	using call_result_t = decltype(std::declval<F>()(detail::declval<Args>()...));
+	
+	template<typename F, typename T, typename... Args>
+		requires(callable_template_1t<F, T, Args...>)
+	using call_result_template_1t_t = decltype(std::declval<F>().template operator()<T>(detail::declval<Args>()...));
 	
 	template<typename T, typename U>
 	concept allows_construction_of = std::constructible_from<U, T&&>;

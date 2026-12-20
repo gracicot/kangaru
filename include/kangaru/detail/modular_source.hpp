@@ -50,7 +50,7 @@ KANGARU5_EXPORT namespace kangaru {
 					with_recursion<with_construction<sealed_source<std::remove_reference_t<Source>>, Construction>>
 				>
 				and callable<
-					detail::call_result_t<
+					call_result_t<
 						make_strict_spread_injector_function,
 						with_recursion<with_construction<sealed_source<std::remove_reference_t<Source>>, Construction>>
 					>,

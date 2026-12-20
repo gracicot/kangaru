@@ -127,7 +127,7 @@ namespace kangaru {
 				and not rebindable_wrapping_source<std::remove_reference_t<Leaf>>
 				and not forwarded_wrapping_source<Leaf>
 			)
-			constexpr auto operator()(Leaf&& leaf, ReplaceLeaf&& replace_leaf) const -> detail::call_result_t<ReplaceLeaf&, Leaf&&> {
+			constexpr auto operator()(Leaf&& leaf, ReplaceLeaf&& replace_leaf) const -> call_result_t<ReplaceLeaf&, Leaf&&> {
 				// We do not forward replace_leaf here, since it may be called multiple times
 				return replace_leaf(KANGARU5_FWD(leaf));
 			}

@@ -5,7 +5,7 @@
 #include "cache_types.hpp"
 #include "optional.hpp"
 #include "container_common.hpp"
-#include "type_traits.hpp"
+#include "utility.hpp"
 #include "recursive_source.hpp"
 #include "cache.hpp"
 #include "heap_storage.hpp"
@@ -209,12 +209,12 @@ KANGARU5_EXPORT namespace kangaru {
 		
 		template<injectable T, callable F>
 			requires(
-				    std::same_as<detail::call_result_t<F>, CacheMapping<T>>
+				    std::same_as<call_result_t<F>, CacheMapping<T>>
 				and cache_map_stores<unwrapped_cache, CacheMapping<T>*>
 				and source_of<container&, T>
 			)
 		constexpr auto replace(in_place_construct<F> in_place) -> T {
-			using contained_type = detail::call_result_t<F>;
+			using contained_type = call_result_t<F>;
 			constexpr auto id = KANGARU5_NO_ADL(type_id_for<contained_type*>)();
 			
 			auto& heap_storage = state.source;

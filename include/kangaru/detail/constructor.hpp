@@ -5,6 +5,7 @@
 #include "concepts.hpp"
 #include "utility.hpp"
 #include "deducer.hpp"
+#include "in_place.hpp"
 
 #ifndef KANGARU5_MODULES
 #include <concepts>

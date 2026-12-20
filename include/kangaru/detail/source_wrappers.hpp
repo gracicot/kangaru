@@ -254,7 +254,7 @@ KANGARU5_EXPORT namespace kangaru {
 		constexpr with_transformed_source(S&& source, Transform transform) : source(KANGARU5_FWD(source)), transform(std::move(transform)) {}
 		
 		template<injectable T, forwarded<with_transformed_source> Self>
-			requires(source_of<detail::call_result_t<Transform const&, forwarded_wrapped_source_t<Self>>, T>)
+			requires(source_of<call_result_t<Transform const&, forwarded_wrapped_source_t<Self>>, T>)
 		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
 			return kangaru::provide<T>(std::as_const(source.transform)(KANGARU5_FWD(source).source));
 		}

@@ -53,7 +53,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 				and std::same_as<Type, kgr::service_type<kgr::mapped_service_t<Type, Map>>>
 				and not std::derived_from<kgr::mapped_service_t<Type, Map>, kgr::single>
 				and callable<
-					detail::call_result_t<make_service_injector_function, Source&&>,
+					call_result_t<make_service_injector_function, Source&&>,
 					constructor_function<
 						service_adapter<kgr::mapped_service_t<Type, Map>>
 					>
@@ -74,7 +74,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 				and std::same_as<Type, kgr::service_type<kgr::mapped_service_t<Type, Map>>>
 				and not std::derived_from<kgr::mapped_service_t<Type, Map>, kgr::single>
 				and not callable<
-					detail::call_result_t<make_service_injector_function, Source&&>,
+					call_result_t<make_service_injector_function, Source&&>,
 					constructor_function<
 						service_adapter<kgr::mapped_service_t<Type, Map>>
 					>
@@ -99,7 +99,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 				    not container_service_like<Type>
 				and requires{ typename detail::service_adapter_type_t<Type>; }
 				and not callable<
-					detail::call_result_t<make_service_injector_function, Source&&>,
+					call_result_t<make_service_injector_function, Source&&>,
 					constructor_function<Type>
 				>
 				and callable<

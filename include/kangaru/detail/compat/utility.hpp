@@ -12,12 +12,12 @@
 // https://gitlab.kitware.com/cmake/cmake/-/work_items/27544
 // TODO: Remove when upgrading to CMake 4.6.0
 namespace kangaru::compat::detail {
-	using kangaru::detail::call_result_t;
 	using kangaru::detail::expand;
 	using kangaru::detail::forward_like_t;
 	using kangaru::detail::conditional_t;
 	using kangaru::detail::is_specialisation_of_v;
 	using kangaru::detail::unimplemented_noreturn;
+	using kangaru::detail::declval;
 }
 
 namespace kangaru::compat::detail {

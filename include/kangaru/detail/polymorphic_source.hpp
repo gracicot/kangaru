@@ -2,7 +2,7 @@
 #define KANGARU5_DETAIL_POLYMORPHIC_SOURCE_HPP
 // IWYU pragma: private, include <kangaru/kangaru.hpp>
 
-#include "type_traits.hpp"
+#include "utility.hpp"
 #include "concepts.hpp"
 #include "two_step_init.hpp"
 #include "source_reference_wrapper.hpp"
@@ -109,12 +109,12 @@ KANGARU5_EXPORT namespace kangaru {
 	public:
 		template<callable Function>
 			requires(
-				    not_self<detail::call_result_t<Function>, any_source_of>
-				and kangaru::source<detail::call_result_t<Function>>
-				and source_of_all<detail::call_result_t<Function>, Types...>
+				    not_self<call_result_t<Function>, any_source_of>
+				and kangaru::source<call_result_t<Function>>
+				and source_of_all<call_result_t<Function>, Types...>
 			)
 		explicit(false) constexpr any_source_of(in_place_construct<Function> source) noexcept :
-			base{new detail::call_result_t<Function>(std::move(source))} {}
+			base{new call_result_t<Function>(std::move(source))} {}
 		
 		template<not_self<any_source_of> Source>
 			requires(

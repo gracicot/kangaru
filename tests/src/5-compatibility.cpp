@@ -62,8 +62,8 @@ struct shared2 : kgr::shared_service<s2, kgr::dependency<kangaru::compat::intrin
 
 struct intrinsic3 {
 	int value;
+	friend auto service_map(intrinsic3 const&) -> kangaru::compat::intrinsic_service<intrinsic3>;
 };
-auto service_map(intrinsic3 const&) -> kangaru::compat::intrinsic_service<intrinsic3>;
 
 struct nonsingle3;
 struct single3;
@@ -190,9 +190,111 @@ struct unique8 : kgr::unique_service<s8_1> {
 	}
 };
 
+struct s9 {
+	friend auto service_map(s9&&) -> kgr::autowire;
+	friend auto service_map(s9&) -> kgr::autowire_single;
+	friend auto service_map(std::unique_ptr<s9>) -> kgr::autowire_unique;
+	friend auto service_map(std::shared_ptr<s9>) -> kgr::autowire_shared;
+};
+
+struct intrinsic10 {
+	int value;
+	friend auto service_map(intrinsic10 const&) -> kangaru::compat::intrinsic_service<intrinsic10>;
+};
+
+struct s10_1 {
+	intrinsic10 i;
+	friend auto service_map(s10_1&&) -> kgr::autowire;
+	friend auto service_map(s10_1 const&) -> kgr::autowire_single;
+	friend auto service_map(std::unique_ptr<s10_1>) -> kgr::autowire_unique;
+	friend auto service_map(std::shared_ptr<s10_1>) -> kgr::autowire_shared;
+};
+
+struct s10_2 {
+	s10_1 s1;
+	intrinsic10 i;
+	friend auto service_map(s10_2&&) -> kgr::autowire;
+};
+
+struct s10_3 {
+	s10_1& s1;
+	intrinsic10 i;
+	friend auto service_map(s10_3&&) -> kgr::autowire;
+};
+
+struct s10_4 {
+	std::unique_ptr<s10_1> s1;
+	intrinsic10 i;
+	friend auto service_map(s10_4&&) -> kgr::autowire;
+};
+
+struct s10_5 {
+	std::shared_ptr<s10_1> s1;
+	intrinsic10 i;
+	friend auto service_map(s10_5&&) -> kgr::autowire;
+};
+
+struct intrinsic11 {
+	int value;
+	friend auto service_map(intrinsic11 const&) -> kangaru::compat::intrinsic_service<intrinsic11>;
+};
+
+struct s11_1 {
+	intrinsic11 i;
+	friend auto service_map(s11_1&&) -> kgr::autowire;
+	friend auto service_map(s11_1 const&) -> kgr::autowire_single;
+	friend auto service_map(std::unique_ptr<s11_1>) -> kgr::autowire_unique;
+	friend auto service_map(std::shared_ptr<s11_1>) -> kgr::autowire_shared;
+};
+
+struct s11_2 {
+	s11_1 s1;
+	intrinsic11 i;
+};
+
+struct s11_3 {
+	s11_1& s1;
+	intrinsic11 i;
+};
+
+struct s11_4 {
+	std::unique_ptr<s11_1> s1;
+	intrinsic11 i;
+};
+
+struct s11_5 {
+	std::shared_ptr<s11_1> s1;
+	intrinsic11 i;
+};
+
+struct intrinsic12 {
+	int value;
+	friend auto service_map(intrinsic12) -> kangaru::compat::intrinsic;
+};
+
+struct s12_1 {
+	intrinsic12 i;
+};
+
+struct s12_2 {
+	intrinsic12& i;
+};
+
+struct s12_3 {
+	intrinsic12&& i;
+};
+
+struct s12_4 {
+	intrinsic12 const& i;
+};
+
+struct s12_5 {
+	intrinsic12 const&& i;
+};
+
 TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compatibility]") {
 	SECTION("Only mapped service accepted") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		kangaru::provide<service_1>(container);
@@ -200,14 +302,14 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("Can depend on not mapped") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		kangaru::provide<service_dependent_on_not_mapped>(container);
 	}
 	
 	SECTION("All basic service empty constructible") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -220,7 +322,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("All basic services dependent on intrinsic") {
-		auto base = kangaru::compat::make_compat_container_base(kangaru::object_source{intrinsic2{42}});
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic2{42}});
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -238,7 +340,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("All basic services dependent on intrinsic autowired") {
-		auto base = kangaru::compat::make_compat_container_base(kangaru::object_source{intrinsic3{42}});
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic3{42}});
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -256,7 +358,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("All basic services dependent on non single not mapped") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -271,7 +373,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("All basic services dependent on non single mapped") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -287,7 +389,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("All basic services dependent on non single mapped") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -304,7 +406,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("Unmapped consumer of unique ptr to mapped non single") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		auto s1 = kangaru::provide<s7_1>(container);
@@ -317,7 +419,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("Unmapped consumer of unique ptr to mapped unique_ptr") {
-		auto base = kangaru::compat::make_compat_container_base();
+		auto base = kangaru::compat::make_container_base();
 		auto container = kangaru::container{base};
 		
 		auto s1 = kangaru::provide<s8_1>(container);
@@ -325,5 +427,112 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		
 		CHECK(s1.value == 42);
 		CHECK(s2.s1->value == 24);
+	}
+	
+	SECTION("Autowire service map no dep") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		static_assert(kangaru::source_of<decltype(container), s9>);
+		static_assert(kangaru::source_of<decltype(container), s9&>);
+		static_assert(kangaru::source_of<decltype(container), std::unique_ptr<s9>>);
+		static_assert(kangaru::source_of<decltype(container), std::shared_ptr<s9>>);
+	}
+	
+	SECTION("Autowire service dep injected mapped") {
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic10{10}});
+		auto container = kangaru::container{base};
+		
+		auto s1 = kangaru::provide<s10_1>(container);
+		auto s2 = kangaru::provide<s10_2>(container);
+		auto s3 = kangaru::provide<s10_3>(container);
+		auto s4 = kangaru::provide<s10_4>(container);
+		auto s5 = kangaru::provide<s10_5>(container);
+		
+		CHECK(s1.i.value == 10);
+		CHECK(s2.s1.i.value == 10);
+		CHECK(s3.s1.i.value == 10);
+		CHECK(s4.s1->i.value == 10);
+		CHECK(s5.s1->i.value == 10);
+		
+		CHECK(s2.s1.i.value == s2.i.value);
+		CHECK(s3.s1.i.value == s3.i.value);
+		CHECK(s4.s1->i.value == s4.i.value);
+		CHECK(s5.s1->i.value == s5.i.value);
+		
+		SECTION("Intrinsic missing") {
+			auto base = kangaru::compat::make_container_base();
+			auto container = kangaru::container{base};
+			static_assert(kangaru::compat::map_exists_for<intrinsic10, kgr::map<>>);
+			static_assert(not kangaru::source_of<decltype(container), intrinsic10>);
+		}
+	}
+	
+	SECTION("Autowire service dep injected not mapped") {
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic11{11}});
+		auto container = kangaru::container{base};
+		
+		auto s1 = kangaru::provide<s11_1>(container);
+		auto s2 = kangaru::provide<s11_2>(container);
+		auto s3 = kangaru::provide<s11_3>(container);
+		auto s4 = kangaru::provide<s11_4>(container);
+		auto s5 = kangaru::provide<s11_5>(container);
+		
+		CHECK(s1.i.value == 11);
+		CHECK(s2.s1.i.value == 11);
+		CHECK(s3.s1.i.value == 11);
+		CHECK(s4.s1->i.value == 11);
+		CHECK(s5.s1->i.value == 11);
+		
+		CHECK(s2.s1.i.value == s2.i.value);
+		CHECK(s3.s1.i.value == s3.i.value);
+		CHECK(s4.s1->i.value == s4.i.value);
+		CHECK(s5.s1->i.value == s5.i.value);
+	}
+	
+	SECTION("Intrinsic indirect map prvalue") {
+		auto base = kangaru::compat::make_container_base(
+			kangaru::compat::basic_mapped_service_construction<kgr::map<>, kangaru::strict_deducer>{},
+			kangaru::make_strict_spread_injector_function{},
+			kangaru::object_source{intrinsic12{12}}
+		);
+		auto container = kangaru::container{base};
+		
+		auto s1 = kangaru::provide<s12_1>(container);
+		static_assert(not kangaru::source_of<decltype(container), s12_2>);
+		static_assert(not kangaru::source_of<decltype(container), s12_3>);
+		static_assert(not kangaru::source_of<decltype(container), s12_4>);
+		static_assert(not kangaru::source_of<decltype(container), s12_5>);
+		
+		CHECK(s1.i.value == 12);
+	}
+	
+	SECTION("Intrinsic indirect map ref") {
+		auto base = kangaru::compat::make_container_base(
+			kangaru::compat::basic_mapped_service_construction<kgr::map<>, kangaru::strict_deducer>{},
+			kangaru::make_strict_spread_injector_function{},
+			kangaru::reference_source{intrinsic12{12}}
+		);
+		auto container = kangaru::container{base};
+		
+		static_assert(not kangaru::source_of<decltype(container), s12_1>);
+		auto s2 = kangaru::provide<s12_2>(container);
+		static_assert(not kangaru::source_of<decltype(container), s12_3>);
+		static_assert(not kangaru::source_of<decltype(container), s12_4>);
+		static_assert(not kangaru::source_of<decltype(container), s12_5>);
+		
+		CHECK(s2.i.value == 12);
+	}
+	
+	SECTION("Intrinsic indirect map ref") {
+		// auto base = kangaru::compat::make_container_base<kgr::map<>, kangaru::strict_deducer>(kangaru::make_strict_spread_injector_function{}, kangaru::rvalue_source{intrinsic12{12}});
+		// auto container = kangaru::container{base};
+		//
+		// static_assert(not kangaru::source_of<decltype(std::move(container)), s12_1>);
+		// static_assert(not kangaru::source_of<decltype(std::move(container)), s12_2>);
+		// auto s3 = kangaru::provide<s12_3>(std::move(container));
+		// static_assert(not kangaru::source_of<decltype(std::move(container)), s12_4>);
+		// static_assert(not kangaru::source_of<decltype(std::move(container)), s12_5>);
+		//
+		// CHECK(s3.i.value == 12);
 	}
 }

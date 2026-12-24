@@ -120,11 +120,11 @@ namespace kangaru::compat::detail {
 		}
 	};
 	
-	inline constexpr auto compat_container_base() {
-		return make_container_base(allow_assume_cached, throw_if_service_not_found{}, none_source{}).source;
+	inline constexpr auto compat_container_base_source() {
+		return kangaru::make_container_base(allow_assume_cached_using(throw_if_service_not_found{}),  none_source{}).source;
 	}
 	
-	using compat_container_base_t = decltype(compat_container_base());
+	using compat_container_base_source_t = decltype(compat_container_base_source());
 	
 	struct container_heap_storage {
 		constexpr container_heap_storage() = default;
@@ -293,7 +293,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 							KANGARU5_NO_ADL(make_source_with_source_wrapping)(
 								KANGARU5_NO_ADL(make_source_with_source_wrapping)(
 									KANGARU5_NO_ADL(make_source_with_construction)(
-										KANGARU5_NO_ADL(seal_source)(detail::compat_container_base()),
+										KANGARU5_NO_ADL(seal_source)(detail::compat_container_base_source()),
 										KANGARU5_NO_ADL(make_construction_with_two_step_init_if<detail::predicate_not_single_has_autocall>)(
 											detail::container_construction{},
 											second_step_from_attribute{}
@@ -315,7 +315,7 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 					with_source_wrapping<
 						with_source_wrapping<
 							with_construction<
-								sealed_source<detail::compat_container_base_t>,
+								sealed_source<detail::compat_container_base_source_t>,
 								construction_with_two_step_init_if<
 									detail::container_construction,
 									second_step_from_attribute,
@@ -566,14 +566,6 @@ KANGARU5_EXPORT namespace kangaru::compat::kgr {
 }
 
 KANGARU5_EXPORT namespace kangaru::compat {
-	template<typename Type>
-	concept container_service_like =
-		    service_definition<Type>
-		and (
-			std::same_as<kgr::container_service, Type>
-			or detail::is_specialisation_of_v<kgr::filtered_fork_service, Type>
-		);
-	
 	template<typename Service, typename... Args>
 	concept valid_service =
 		    service_definition<Service>

@@ -34,7 +34,7 @@ namespace kangaru::detail::container_private {
 
 KANGARU5_EXPORT namespace kangaru {
 	template<
-		source Source = none_source,
+		forwarded_source Source = none_source,
 		construction Construction = exhaustive_construction,
 		template<typename> typename CacheMapping = default_source_mapping_runtime_cached,
 		dereferenceable_cache_map Cache = std::unordered_map<type_id, void*>,

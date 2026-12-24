@@ -44,23 +44,24 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		using source_for = typename mapping<T>::type;
 	};
 	
-	template<map_list Map = kgr::map<>>
-	struct mapped_service_construction {
+	template<map_list Map = kgr::map<>, template<typename> typename Deducer = basic_deducer>
+	struct basic_mapped_service_construction {
 		template<injectable Type, forwarded_source Source>
 			requires(
-				    not container_service_like<kgr::mapped_service_t<Type, Map>>
-				and requires{ typename kgr::mapped_service_t<Type, Map>; }
+				    requires{ typename kgr::mapped_service_t<Type, Map>; }
 				and std::same_as<Type, kgr::service_type<kgr::mapped_service_t<Type, Map>>>
 				and not std::derived_from<kgr::mapped_service_t<Type, Map>, kgr::single>
 				and callable<
-					call_result_t<make_service_injector_function, Source&&>,
+					call_result_t<make_basic_service_injector_function<Deducer, 16>, with_filter<fwd_ref_result_t<Source&&>, Type>>,
 					constructor_function<
 						service_adapter<kgr::mapped_service_t<Type, Map>>
 					>
 				>
 			)
 		constexpr auto operator()(Source&& source) const -> Type {
-			return kangaru::provide<Type>(KANGARU5_NO_ADL(make_service_injector)(KANGARU5_FWD(source))(
+			return kangaru::provide<Type>(KANGARU5_NO_ADL(make_basic_service_injector<Deducer, 16>)(
+				KANGARU5_NO_ADL(make_source_with_filter<Type>)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))
+			)(
 				constructor_function<
 					service_adapter<kgr::mapped_service_t<Type, Map>>
 				>{}
@@ -69,12 +70,11 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		
 		template<injectable Type, forwarded_source Source>
 			requires(
-				    not container_service_like<kgr::mapped_service_t<Type, Map>>
-				and requires{ typename kgr::mapped_service_t<Type, Map>; }
+				    requires{ typename kgr::mapped_service_t<Type, Map>; }
 				and std::same_as<Type, kgr::service_type<kgr::mapped_service_t<Type, Map>>>
 				and not std::derived_from<kgr::mapped_service_t<Type, Map>, kgr::single>
 				and not callable<
-					call_result_t<make_service_injector_function, Source&&>,
+					call_result_t<make_basic_service_injector_function<Deducer, 16>, with_filter<fwd_ref_result_t<Source&&>, Type>>,
 					constructor_function<
 						service_adapter<kgr::mapped_service_t<Type, Map>>
 					>
@@ -83,23 +83,22 @@ KANGARU5_EXPORT namespace kangaru::compat {
 					constructor_function<
 						service_adapter<kgr::mapped_service_t<Type, Map>>
 					>,
-					Source&&
+					with_filter<fwd_ref_result_t<Source&&>, Type>
 				>
 			)
 		constexpr auto operator()(Source&& source) const -> Type {
 			return kangaru::provide<Type>(
 				constructor<service_adapter<kgr::mapped_service_t<Type, Map>>>(
-					KANGARU5_FWD(source)
+					KANGARU5_NO_ADL(make_source_with_filter<Type>)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))
 				)
 			);
 		}
 		
 		template<injectable Type, forwarded_source Source>
 			requires(
-				    not container_service_like<Type>
-				and requires{ typename detail::service_adapter_type_t<Type>; }
+				    requires{ typename detail::service_adapter_type_t<Type>; }
 				and not callable<
-					call_result_t<make_service_injector_function, Source&&>,
+					call_result_t<make_basic_service_injector_function<Deducer, 16>, Source&&>,
 					constructor_function<Type>
 				>
 				and callable<
@@ -111,12 +110,14 @@ KANGARU5_EXPORT namespace kangaru::compat {
 			return constructor<Type>(KANGARU5_FWD(source));
 		}
 	};
+	
+	using mapped_service_construction = basic_mapped_service_construction<kgr::map<>, basic_deducer>;
 }
 
 namespace kangaru::compat::detail {
-	template<template<typename> typename Mapping, std::size_t max, typename... Lambdas, forwarded_source Source, construction Construction>
+	template<template<typename> typename Mapping, make_injector MakeInjector, typename... Lambdas, forwarded_source Source, construction Construction>
 	auto make_container_base_impl(Source&& source, Construction const& construction) {
-		using mapping = container_lambda_mapping<Mapping, deduced_source_type<Source>, max, Lambdas...>;
+		using mapping = container_lambda_mapping<Mapping, deduced_source_type<Source>, MakeInjector, Lambdas...>;
 		return container_base<deduced_source_type<Source>, Construction, mapping::template source_for>{
 			KANGARU5_FWD(source),
 			construction
@@ -125,11 +126,11 @@ namespace kangaru::compat::detail {
 }
 
 KANGARU5_EXPORT namespace kangaru::compat {
-	template<injectable Type>
+	template<typename Type>
 	struct intrinsic_service {
-		explicit constexpr intrinsic_service(kgr::in_place_t, Type object) : object{std::move(object)} {}
+		explicit constexpr intrinsic_service(kgr::in_place_t, Type object) requires(injectable<Type>) : object{std::move(object)} {}
 		
-		static constexpr auto construct(Type object) -> kgr::inject_result<Type> {
+		static constexpr auto construct(Type object) -> kgr::inject_result<Type> requires(injectable<Type>) {
 			return kgr::inject(object);
 		}
 		
@@ -141,12 +142,12 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		Type object;
 	};
 	
-	template<injectable Type>
+	template<typename Type>
 		requires(reference<Type>)
 	struct intrinsic_service<Type> {
-		explicit constexpr intrinsic_service(kgr::in_place_t, Type* object) : object{object} {}
+		explicit constexpr intrinsic_service(kgr::in_place_t, std::remove_reference_t<Type>* object) : object{object} {}
 		
-		static constexpr auto construct(Type object) -> kgr::inject_result<Type*> {
+		static constexpr auto construct(Type object) -> kgr::inject_result<std::remove_reference_t<Type>*> {
 			return kgr::inject(std::addressof(object));
 		}
 		
@@ -157,24 +158,42 @@ KANGARU5_EXPORT namespace kangaru::compat {
 	private:
 		std::remove_reference_t<Type>* object;
 	};
+	
+	struct intrinsic {
+		template<injectable T>
+		using mapped_service = intrinsic_service<T>;
+	};
 }
 
 KANGARU5_EXPORT namespace kangaru::compat {
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
+		map_list Map,
+		template<typename> typename Deducer,
 		make_injector MakeInjector,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<Source, max>)
-	inline constexpr auto make_compat_container_base(MakeInjector make_injector, Source&& source, Lambdas&&... lambdas) {
-		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(
+		injectable_function<MakeInjector>... Lambdas
+	>
+		requires(
+			    not injectable_function<Source&&, MakeInjector>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		MakeInjector make_injector,
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return compat::detail::make_container_base_impl<
+			container_mapping_with_service_map<Mapping, Map>::template source_for,
+			MakeInjector,
+			Lambdas...
+		>(
+			KANGARU5_NO_ADL(make_source_with_filter<injection_result_t<Lambdas, MakeInjector>...>)(
 				KANGARU5_FWD(source)
 			),
 			construction_with_alternative{
-				mapped_service_construction<Map>{},
+				service_construction,
 				construction_with_alternative{
 					select_function_for_type{
 						call_with_injector{
@@ -189,57 +208,70 @@ KANGARU5_EXPORT namespace kangaru::compat {
 	}
 	
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
+		map_list Map,
+		template<typename> typename Deducer,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<Source, max>)
-	inline constexpr auto make_compat_container_base(Source&& source, Lambdas&&... lambdas) {
-		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
+		injectable_function<make_spread_injector_function>... Lambdas
+	> requires(not injectable_function<Source&&, make_spread_injector_function>)
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			service_construction,
+			make_spread_injector_function{},
 			KANGARU5_FWD(source),
 			KANGARU5_FWD(lambdas)...
 		);
 	}
-	
+		
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		spread_callable<max>... Lambdas
+		map_list Map,
+		template<typename> typename Deducer,
+		injectable_function<make_spread_injector_function>... Lambdas
 	>
-	inline constexpr auto make_compat_container_base(Lambdas&&... lambdas) {
-		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			service_construction,
+			make_spread_injector_function{},
 			none_source{},
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
+		map_list Map,
+		template<typename> typename Deducer,
 		make_injector MakeInjector,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
-	inline constexpr auto make_compat_container_base(
+		injectable_function<MakeInjector>... Lambdas
+	>
+		requires(
+			    not injectable_function<Source&&, MakeInjector>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
 		MakeInjector make_injector,
-		allow_assume_cached_t,
-		IfNotFound&& source_if_not_found,
 		Source&& source,
 		Lambdas&&... lambdas
 	) {
-		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(with_alternative{
+		return compat::detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, MakeInjector, Lambdas...>(
+			KANGARU5_NO_ADL(make_source_with_filter<injection_result_t<Lambdas, MakeInjector>...>)(with_alternative{
 				KANGARU5_FWD(source),
-				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(KANGARU5_FWD(source_if_not_found))
+				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(std::move(assume_cache.source_if_not_found))
 			}),
 			construction_with_alternative{
-				mapped_service_construction<Map>{},
+				service_construction,
 				construction_with_alternative{
 					select_function_for_type{
 						call_with_injector{
@@ -248,82 +280,210 @@ KANGARU5_EXPORT namespace kangaru::compat {
 						}...,
 					},
 					basic_exhaustive_construction{make_injector},
-				},
+				}
 			}
 		);
 	}
 	
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
+		map_list Map,
+		template<typename> typename Deducer,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
-	inline constexpr auto make_compat_container_base(
-		allow_assume_cached_t,
-		IfNotFound&& source_if_not_found,
+		injectable_function<make_spread_injector_function>... Lambdas
+	>
+		requires(
+			    not injectable_function<IfNotFound&&, make_spread_injector_function>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
 		Source&& source,
 		Lambdas&&... lambdas
 	) {
-		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
-			allow_assume_cached,
-			KANGARU5_FWD(source_if_not_found),
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			std::move(assume_cache),
+			make_spread_injector_function{},
 			KANGARU5_FWD(source),
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
+		map_list Map,
+		template<typename> typename Deducer,
 		forwarded_source IfNotFound,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<IfNotFound, max>)
-	inline constexpr auto make_compat_container_base(
-		allow_assume_cached_t,
-		IfNotFound&& source_if_not_found,
+		injectable_function<make_spread_injector_function>... Lambdas
+	> requires(not injectable_function<IfNotFound, make_spread_injector_function>)
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
 		Lambdas&&... lambdas
 	) {
-		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
-			allow_assume_cached,
-			KANGARU5_FWD(source_if_not_found),
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			std::move(assume_cache),
+			make_spread_injector_function{},
 			none_source{},
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
 	template<
-		map_list Map = kgr::map<>,
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		spread_callable<max>... Lambdas
+		map_list Map,
+		template<typename> typename Deducer,
+		forwarded_source IfNotFound
 	>
-	inline constexpr auto make_compat_container_base(
-		allow_assume_cached_t,
+	inline constexpr auto make_container_base(
+		compat::basic_mapped_service_construction<Map, Deducer> service_construction,
+		allow_assume_cached_using_t<IfNotFound> assume_cache
+	) {
+		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, make_spread_injector_function>(
+			KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(std::move(assume_cache.source_if_not_found)),
+			construction_with_alternative{
+				service_construction,
+				exhaustive_construction{},
+			}
+		);
+	}
+	
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		make_injector MakeInjector,
+		forwarded_source Source,
+		injectable_function<MakeInjector>... Lambdas
+	>
+		requires(
+			    not injectable_function<Source&&, MakeInjector>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
+	inline constexpr auto make_container_base(
+		MakeInjector make_injector,
+		Source&& source,
 		Lambdas&&... lambdas
 	) {
-		return KANGARU5_NO_ADL(make_compat_container_base<Map, max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
-			allow_assume_cached,
-			throw_if_not_found{},
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			make_injector,
+			KANGARU5_FWD(source),
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source Source,
+		injectable_function<make_spread_injector_function>... Lambdas
+	>
+		requires(not injectable_function<Source&&, make_spread_injector_function>)
+	inline constexpr auto make_container_base(
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			make_spread_injector_function{},
+			KANGARU5_FWD(source),
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+		
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		injectable_function<make_spread_injector_function>... Lambdas
+	>
+	inline constexpr auto make_container_base(
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			make_spread_injector_function{},
 			none_source{},
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
-	template<map_list Map = kgr::map<>, template<typename> typename Mapping = default_source_mapping>
-	inline constexpr auto make_compat_container_base(allow_assume_cached_t) {
-		return detail::make_container_base_impl<container_mapping_with_service_map<Mapping, Map>::template source_for, 0>(
-			KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(throw_if_not_found{}),
-			construction_with_alternative{
-				mapped_service_construction<Map>{},
-				exhaustive_construction{},
-			}
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		make_injector MakeInjector,
+		forwarded_source IfNotFound,
+		forwarded_source Source,
+		injectable_function<MakeInjector>... Lambdas
+	>
+		requires(
+			    not injectable_function<Source&&, MakeInjector>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
+	inline constexpr auto make_container_base(
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
+		MakeInjector make_injector,
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			std::move(assume_cache),
+			make_injector,
+			KANGARU5_FWD(source),
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source IfNotFound,
+		forwarded_source Source,
+		injectable_function<make_spread_injector_function>... Lambdas
+	>
+		requires(
+			    not injectable_function<IfNotFound&&, make_spread_injector_function>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
+	inline constexpr auto make_container_base(
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
+		Source&& source,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			std::move(assume_cache),
+			make_spread_injector_function{},
+			KANGARU5_FWD(source),
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source IfNotFound,
+		injectable_function<make_spread_injector_function>... Lambdas
+	> requires(not injectable_function<IfNotFound, make_spread_injector_function>)
+	inline constexpr auto make_container_base(
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
+		Lambdas&&... lambdas
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			std::move(assume_cache),
+			make_spread_injector_function{},
+			none_source{},
+			KANGARU5_FWD(lambdas)...
+		);
+	}
+	
+	template<
+		template<typename> typename Mapping = default_source_mapping,
+		forwarded_source IfNotFound
+	>
+	inline constexpr auto make_container_base(
+		allow_assume_cached_using_t<IfNotFound> assume_cache
+	) {
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			compat::mapped_service_construction{},
+			std::move(assume_cache)
 		);
 	}
 }

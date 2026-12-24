@@ -143,7 +143,8 @@ KANGARU5_EXPORT namespace kangaru {
 		using source_for = Mapping<T>;
 	};
 	
-	template<template<typename> typename Mapping, source Source, std::size_t max, spread_callable<max>... Functions>
+	// TODO: Remove lambda, use simple results
+	template<template<typename> typename Mapping, source Source, make_injector MakeInjector, injectable_function<MakeInjector>... Functions>
 	struct container_lambda_mapping {
 	private:
 		template<injectable T>
@@ -155,7 +156,7 @@ KANGARU5_EXPORT namespace kangaru {
 				and source_of<Source&, Mapping<T>>
 				and source_of<Source&&, Mapping<T>>
 				and not allow_runtime_caching_v<Mapping<T>>
-				and not requires{ typename select_source_of<T, spread_call_result_t<Functions, max>...>; }
+				and not requires{ typename select_source_of<T, injection_result_t<Functions, MakeInjector>...>; }
 			)
 		struct mapping<T> {
 			using type = Mapping<T>;
@@ -165,7 +166,7 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(
 				    requires{ typename Mapping<T>; }
 				and allow_runtime_caching_v<Mapping<T>>
-				and not requires{ typename select_source_of<T, spread_call_result_t<Functions, max>...>; }
+				and not requires{ typename select_source_of<T, injection_result_t<Functions, MakeInjector>...>; }
 			)
 		struct mapping<T> {
 			using type = Mapping<T>;
@@ -173,10 +174,10 @@ KANGARU5_EXPORT namespace kangaru {
 		
 		template<injectable T>
 			requires(
-				requires{ typename select_source_of<T, spread_call_result_t<Functions, max>...>; }
+				requires{ typename select_source_of<T, injection_result_t<Functions, MakeInjector>...>; }
 			)
 		struct mapping<T> {
-			using type = select_source_of<T, spread_call_result_t<Functions, max>...>;
+			using type = select_source_of<T, injection_result_t<Functions, MakeInjector>...>;
 		};
 		
 	public:
@@ -186,9 +187,9 @@ KANGARU5_EXPORT namespace kangaru {
 }
 
 namespace kangaru::detail::container_common_private {
-	template<template<typename> typename Mapping, std::size_t max, typename... Lambdas, forwarded_source Source, construction Construction>
+	template<template<typename> typename Mapping, typename MakeInjector, typename... Lambdas, forwarded_source Source, construction Construction>
 	auto make_container_base_impl(Source&& source, Construction const& construction) {
-		using mapping = container_lambda_mapping<Mapping, deduced_source_type<Source>, max, Lambdas...>;
+		using mapping = container_lambda_mapping<Mapping, deduced_source_type<Source>, MakeInjector, Lambdas...>;
 		return container_base<deduced_source_type<Source>, Construction, mapping::template source_for>{
 			KANGARU5_FWD(source),
 			construction
@@ -197,19 +198,34 @@ namespace kangaru::detail::container_common_private {
 }
 
 KANGARU5_EXPORT namespace kangaru {
-	struct allow_assume_cached_t { constexpr allow_assume_cached_t() = default; }
-	inline constexpr allow_assume_cached{};
+	template<source Source>
+	struct allow_assume_cached_using_t {
+		Source source_if_not_found;
+	};
+	
+	template<forwarded_source Source>
+	inline constexpr auto allow_assume_cached_using(Source&& source) {
+		// TODO: We do not support in place construct?
+		return allow_assume_cached_using_t{KANGARU5_FWD(source)};
+	}
+	
+	inline constexpr auto allow_assume_cached = allow_assume_cached_using_t{
+		kangaru::throw_if_not_found{}
+	};
 	
 	template<
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		make_injector MakeInjector,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<Source, max>)
+		injectable_function<MakeInjector>... Lambdas
+	>
+		requires(
+			    not injectable_function<Source&&, MakeInjector>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
 	inline constexpr auto make_container_base(MakeInjector make_injector, Source&& source, Lambdas&&... lambdas) {
-		return detail::container_common_private::make_container_base_impl<Mapping, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(
+		return detail::container_common_private::make_container_base_impl<Mapping, MakeInjector, Lambdas...>(
+			KANGARU5_NO_ADL(make_source_with_filter<injection_result_t<Lambdas, MakeInjector>...>)(
 				KANGARU5_FWD(source)
 			),
 			construction_with_alternative{
@@ -225,51 +241,51 @@ KANGARU5_EXPORT namespace kangaru {
 	}
 	
 	template<
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<Source, max>)
+		injectable_function<make_spread_injector_function>... Lambdas
+	> requires(not injectable_function<Source&&, make_spread_injector_function>)
 	inline constexpr auto make_container_base(Source&& source, Lambdas&&... lambdas) {
-		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			make_spread_injector_function{},
 			KANGARU5_FWD(source),
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
 	template<
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
-		spread_callable<max>... Lambdas
+		injectable_function<make_spread_injector_function>... Lambdas
 	>
 	inline constexpr auto make_container_base(Lambdas&&... lambdas) {
-		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			make_spread_injector_function{},
 			none_source{},
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
 	template<
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		make_injector MakeInjector,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
+		injectable_function<MakeInjector>... Lambdas
+	>
+		requires(
+			    not injectable_function<Source&&, MakeInjector>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
 	inline constexpr auto make_container_base(
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
 		MakeInjector make_injector,
-		allow_assume_cached_t,
-		IfNotFound&& source_if_not_found,
 		Source&& source,
 		Lambdas&&... lambdas
 	) {
-		return detail::container_common_private::make_container_base_impl<Mapping, max, Lambdas...>(
-			KANGARU5_NO_ADL(make_source_with_filter<spread_call_result_t<Lambdas, max>...>)(with_alternative{
+		return detail::container_common_private::make_container_base_impl<Mapping, MakeInjector, Lambdas...>(
+			KANGARU5_NO_ADL(make_source_with_filter<injection_result_t<Lambdas, MakeInjector>...>)(with_alternative{
 				KANGARU5_FWD(source),
-				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(KANGARU5_FWD(source_if_not_found))
+				KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(std::move(assume_cache.source_if_not_found))
 			}),
 			construction_with_alternative{
 				select_function_for_type{
@@ -284,69 +300,49 @@ KANGARU5_EXPORT namespace kangaru {
 	}
 	
 	template<
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source IfNotFound,
 		forwarded_source Source,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<IfNotFound, max> and not spread_callable<Source, max>)
+		injectable_function<make_spread_injector_function>... Lambdas
+	>
+		requires(
+			    not injectable_function<IfNotFound&&, make_spread_injector_function>
+			and not injectable_function<Source&&, make_spread_injector_function>
+		)
 	inline constexpr auto make_container_base(
-		allow_assume_cached_t,
-		IfNotFound&& source_if_not_found,
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
 		Source&& source,
 		Lambdas&&... lambdas
 	) {
-		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
-			allow_assume_cached,
-			KANGARU5_FWD(source_if_not_found),
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			std::move(assume_cache),
+			make_spread_injector_function{},
 			KANGARU5_FWD(source),
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
 	template<
-		std::size_t max = 8,
 		template<typename> typename Mapping = default_source_mapping,
 		forwarded_source IfNotFound,
-		spread_callable<max>... Lambdas
-	> requires(not spread_callable<IfNotFound, max>)
+		injectable_function<make_spread_injector_function>... Lambdas
+	> requires(not injectable_function<IfNotFound, make_spread_injector_function>)
 	inline constexpr auto make_container_base(
-		allow_assume_cached_t,
-		IfNotFound&& source_if_not_found,
+		allow_assume_cached_using_t<IfNotFound> assume_cache,
 		Lambdas&&... lambdas
 	) {
-		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
-			allow_assume_cached,
-			KANGARU5_FWD(source_if_not_found),
+		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			std::move(assume_cache),
+			make_spread_injector_function{},
 			none_source{},
 			KANGARU5_FWD(lambdas)...
 		);
 	}
 	
-	template<
-		std::size_t max = 8,
-		template<typename> typename Mapping = default_source_mapping,
-		spread_callable<max>... Lambdas
-	>
-	inline constexpr auto make_container_base(
-		allow_assume_cached_t,
-		Lambdas&&... lambdas
-	) {
-		return KANGARU5_NO_ADL(make_container_base<max, Mapping>)(
-			make_basic_spread_injector_function<basic_deducer, max>{},
-			allow_assume_cached,
-			throw_if_not_found{},
-			none_source{},
-			KANGARU5_FWD(lambdas)...
-		);
-	}
-	
-	template<template<typename> typename Mapping = default_source_mapping>
-	inline constexpr auto make_container_base(allow_assume_cached_t) {
-		return detail::container_common_private::make_container_base_impl<Mapping, 0>(
-			KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(throw_if_not_found{}),
+	template<template<typename> typename Mapping = default_source_mapping, forwarded_source IfNotFound>
+	inline constexpr auto make_container_base(allow_assume_cached_using_t<IfNotFound> assume_cache) {
+		return detail::container_common_private::make_container_base_impl<Mapping, make_spread_injector_function>(
+			KANGARU5_NO_ADL(make_source_not_found_with_provide_mapped<Mapping>)(std::move(assume_cache.source_if_not_found)),
 			exhaustive_construction{}
 		);
 	}

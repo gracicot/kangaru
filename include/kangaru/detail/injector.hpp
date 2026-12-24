@@ -106,6 +106,18 @@ KANGARU5_EXPORT namespace kangaru {
 	template<typename T>
 	concept forwarded_injector = injector<std::remove_cvref_t<T>>;
 	
+	// TODO: Consider better names
+	template<typename Function, typename MakeInjector>
+	concept injectable_function =
+		    forwarded_function<Function>
+		and requires(MakeInjector const& make_injector, placeholder_source source, Function&& function) {
+			make_injector(detail::decay_copy(source))(KANGARU5_FWD(function));
+		};
+	
+	template<forwarded_function Function, make_injector MakeInjector>
+		requires(injectable_function<Function, MakeInjector>)
+	using injection_result_t = decltype(std::declval<MakeInjector const&>()(detail::declval<placeholder_source>())(detail::declval<Function>()));
+	
 	template<typename F, typename Parameter, std::size_t max>
 	using parameter_spread_call_result_t = typename detail::injector_private::spread_parameter_sequence_impl<F, Parameter, std::make_index_sequence<max>>::return_type;
 	

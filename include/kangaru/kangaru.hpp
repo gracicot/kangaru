@@ -14,6 +14,7 @@
 #include "detail/deducer.hpp"
 #include "detail/exceptions.hpp"
 #include "detail/heap_storage.hpp"
+#include "detail/in_place.hpp"
 #include "detail/incremental_source.hpp"
 #include "detail/injector.hpp"
 #include "detail/lazy.hpp"
@@ -31,7 +32,6 @@
 #include "detail/source_types.hpp"
 #include "detail/source_wrappers.hpp"
 #include "detail/two_step_init.hpp"
-#include "detail/type_traits.hpp"
 #include "detail/utility.hpp"
 // IWYU pragma: end_exports
 

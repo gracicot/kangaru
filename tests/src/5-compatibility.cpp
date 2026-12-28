@@ -38,7 +38,7 @@ struct single1 : kgr::single_service<s1> {};
 struct unique1 : kgr::unique_service<s1> {};
 struct shared1 : kgr::shared_service<s1> {};
 
-struct intrinsic2 {
+struct provided2 {
 	int value;
 };
 
@@ -52,17 +52,17 @@ struct s2 {
 	friend auto service_map(s2&) -> single2;
 	friend auto service_map(std::unique_ptr<s2>) -> unique2;
 	friend auto service_map(std::shared_ptr<s2>) -> shared2;
-	intrinsic2 i;
+	provided2 i;
 };
 
-struct nonsingle2 : kgr::service<s2, kgr::dependency<kangaru::compat::intrinsic_service<intrinsic2>>> {};
-struct single2 : kgr::single_service<s2, kgr::dependency<kangaru::compat::intrinsic_service<intrinsic2>>> {};
-struct unique2 : kgr::unique_service<s2, kgr::dependency<kangaru::compat::intrinsic_service<intrinsic2>>> {};
-struct shared2 : kgr::shared_service<s2, kgr::dependency<kangaru::compat::intrinsic_service<intrinsic2>>> {};
+struct nonsingle2 : kgr::service<s2, kgr::dependency<kangaru::compat::provided_service<provided2>>> {};
+struct single2 : kgr::single_service<s2, kgr::dependency<kangaru::compat::provided_service<provided2>>> {};
+struct unique2 : kgr::unique_service<s2, kgr::dependency<kangaru::compat::provided_service<provided2>>> {};
+struct shared2 : kgr::shared_service<s2, kgr::dependency<kangaru::compat::provided_service<provided2>>> {};
 
-struct intrinsic3 {
+struct provided3 {
 	int value;
-	friend auto service_map(intrinsic3 const&) -> kangaru::compat::intrinsic_service<intrinsic3>;
+	friend auto service_map(provided3 const&) -> kangaru::compat::provided_service<provided3>;
 };
 
 struct nonsingle3;
@@ -75,7 +75,7 @@ struct s3 {
 	friend auto service_map(s3&) -> single3;
 	friend auto service_map(std::unique_ptr<s3>) -> unique3;
 	friend auto service_map(std::shared_ptr<s3>) -> shared3;
-	intrinsic3 i;
+	provided3 i;
 };
 
 struct nonsingle3 : kgr::service<s3, kgr::autowire> {};
@@ -197,13 +197,13 @@ struct s9 {
 	friend auto service_map(std::shared_ptr<s9>) -> kgr::autowire_shared;
 };
 
-struct intrinsic10 {
+struct provided10 {
 	int value;
-	friend auto service_map(intrinsic10 const&) -> kangaru::compat::intrinsic_service<intrinsic10>;
+	friend auto service_map(provided10 const&) -> kangaru::compat::provided_service<provided10>;
 };
 
 struct s10_1 {
-	intrinsic10 i;
+	provided10 i;
 	friend auto service_map(s10_1&&) -> kgr::autowire;
 	friend auto service_map(s10_1 const&) -> kgr::autowire_single;
 	friend auto service_map(std::unique_ptr<s10_1>) -> kgr::autowire_unique;
@@ -212,35 +212,35 @@ struct s10_1 {
 
 struct s10_2 {
 	s10_1 s1;
-	intrinsic10 i;
+	provided10 i;
 	friend auto service_map(s10_2&&) -> kgr::autowire;
 };
 
 struct s10_3 {
 	s10_1& s1;
-	intrinsic10 i;
+	provided10 i;
 	friend auto service_map(s10_3&&) -> kgr::autowire;
 };
 
 struct s10_4 {
 	std::unique_ptr<s10_1> s1;
-	intrinsic10 i;
+	provided10 i;
 	friend auto service_map(s10_4&&) -> kgr::autowire;
 };
 
 struct s10_5 {
 	std::shared_ptr<s10_1> s1;
-	intrinsic10 i;
+	provided10 i;
 	friend auto service_map(s10_5&&) -> kgr::autowire;
 };
 
-struct intrinsic11 {
+struct provided11 {
 	int value;
-	friend auto service_map(intrinsic11 const&) -> kangaru::compat::intrinsic_service<intrinsic11>;
+	friend auto service_map(provided11 const&) -> kangaru::compat::provided_service<provided11>;
 };
 
 struct s11_1 {
-	intrinsic11 i;
+	provided11 i;
 	friend auto service_map(s11_1&&) -> kgr::autowire;
 	friend auto service_map(s11_1 const&) -> kgr::autowire_single;
 	friend auto service_map(std::unique_ptr<s11_1>) -> kgr::autowire_unique;
@@ -249,49 +249,259 @@ struct s11_1 {
 
 struct s11_2 {
 	s11_1 s1;
-	intrinsic11 i;
+	provided11 i;
 };
 
 struct s11_3 {
 	s11_1& s1;
-	intrinsic11 i;
+	provided11 i;
 };
 
 struct s11_4 {
 	std::unique_ptr<s11_1> s1;
-	intrinsic11 i;
+	provided11 i;
 };
 
 struct s11_5 {
 	std::shared_ptr<s11_1> s1;
-	intrinsic11 i;
+	provided11 i;
 };
 
-struct intrinsic12 {
+struct provided12 {
 	int value;
-	friend auto service_map(intrinsic12) -> kangaru::compat::intrinsic;
+	friend auto service_map(provided12) -> kangaru::compat::provided;
 };
 
 struct s12_1 {
-	intrinsic12 i;
+	provided12 i;
 };
 
 struct s12_2 {
-	intrinsic12& i;
+	provided12& i;
 };
 
 struct s12_3 {
-	intrinsic12&& i;
+	provided12&& i;
 };
 
 struct s12_4 {
-	intrinsic12 const& i;
+	provided12 const& i;
 };
 
 struct s12_5 {
-	intrinsic12 const&& i;
+	provided12 const&& i;
 };
 
+struct cached13 {
+	cached13() = default;
+	int value;
+	friend auto attribute(kangaru::allow_runtime_caching<cached13&>) -> std::true_type;
+};
+
+struct s13service;
+
+struct s13 {
+	cached13& c;
+	
+	friend auto service_map(s13 const&) -> s13service;
+};
+
+struct s13service : kgr::service<s13, kgr::autowire> {};
+
+struct cached14 {
+	cached14() = default;
+	int value;
+	friend auto attribute(kangaru::allow_runtime_caching<cached14&>) -> std::true_type;
+};
+
+struct unmapped14 {
+	cached14& c;
+};
+
+struct s14service;
+
+struct s14 {
+	unmapped14 u;
+	
+	friend auto service_map(s14 const&) -> s14service;
+};
+
+struct s14service : kgr::service<s14, kgr::autowire> {};
+
+struct cached15 {
+	cached15() = default;
+	int value;
+	friend auto attribute(kangaru::allow_runtime_caching<cached15&>) -> std::true_type;
+};
+
+struct s15service;
+
+struct s15 {
+	cached15& c;
+	
+	friend auto service_map(s15 const&) -> s15service;
+};
+
+struct s15service : kgr::service<s15, kgr::dependency<kangaru::compat::provided_service<cached15&>>> {};
+
+struct cached16 {
+	cached16() = default;
+	int value;
+	friend auto attribute(kangaru::allow_runtime_caching<cached16&>) -> std::true_type;
+};
+
+struct unmapped16 {
+	cached16& c;
+};
+
+struct s16service;
+
+struct s16 {
+	unmapped16 u;
+	
+	friend auto service_map(s16 const&) -> s16service;
+};
+
+struct s16service : kgr::service<s16, kgr::dependency<kangaru::compat::provided_service<unmapped16>>> {};
+
+struct s17_1service;
+
+struct s17_1 {
+	int val;
+	friend auto service_map(s17_1 const&) -> s17_1service;
+};
+
+struct s17_1service : kgr::single_service<s17_1> {};
+
+struct s17_2service;
+
+struct s17_2 {
+	inline static auto called = 0;
+	
+	int val;
+	void call(s17_1& s) {
+		val = s.val;
+		++called;
+	}
+	friend auto service_map(s17_2 const&) -> s17_2service;
+};
+
+struct s17_2service : kgr::service<s17_2>, kgr::autocall<
+	kgr::method<decltype(&s17_2::call), &s17_2::call>
+> {};
+
+struct s18_1service;
+
+struct s18_1 {
+	int val;
+	friend auto service_map(s18_1 const&) -> s18_1service;
+};
+
+struct s18_1service : kgr::single_service<s18_1> {};
+
+struct s18_2service;
+
+struct s18_2 {
+	inline static auto called = 0;
+	
+	int val;
+	void call(s18_1& s) {
+		val = s.val;
+		++called;
+	}
+	friend auto service_map(s18_2 const&) -> s18_2service;
+};
+
+struct s18_2service : kgr::single_service<s18_2>, kgr::autocall<
+	kgr::method<decltype(&s18_2::call), &s18_2::call>
+> {};
+
+struct s19_1service;
+
+struct s19_1 {
+	int val;
+	friend auto service_map(s19_1 const&) -> s19_1service;
+};
+
+struct s19_1service : kgr::single_service<s19_1> {};
+
+struct s19_2service;
+
+struct s19_2 {
+	s19_1& s1;
+	friend auto service_map(s19_2 const&) -> s19_2service;
+};
+
+struct s19_2service : kgr::service<s19_2, kgr::dependency<s19_1service>> {};
+
+struct s19_3service;
+
+struct s19_3 {
+	inline static auto called = 0;
+	
+	int val;
+	void call(s19_2 s) {
+		val = s.s1.val;
+		++called;
+	}
+	friend auto service_map(s19_3 const&) -> s19_3service;
+};
+
+struct s19_3service : kgr::service<s19_3>, kgr::autocall<
+	kgr::method<decltype(&s19_3::call), &s19_3::call>
+> {};
+
+struct s20_1 {
+	s20_1() = default;
+	int val;
+	friend auto attribute(kangaru::allow_runtime_caching<s20_1&>) -> std::true_type;
+};
+
+struct s20_2 {
+	s20_1& s1;
+};
+
+struct s20_3service;
+
+struct s20_3 {
+	inline static auto called = 0;
+	
+	int val;
+	void call(s20_2 s) {
+		val = s.s1.val;
+		++called;
+	}
+	friend auto service_map(s20_3 const&) -> s20_3service;
+};
+
+struct s20_3service : kgr::service<s20_3>, kgr::autocall<
+	kgr::method<decltype(&s20_3::call), &s20_3::call>
+> {};
+
+struct s21_1 {
+	s21_1() = default;
+	int val;
+	friend auto attribute(kangaru::allow_runtime_caching<s21_1&>) -> std::true_type;
+};
+
+struct s21_2service;
+
+struct s21_2 {
+	inline static auto called = 0;
+	
+	int val;
+	void call(s21_1& s) {
+		val = s.val;
+		++called;
+	}
+	friend auto service_map(s21_2 const&) -> s21_2service;
+};
+
+struct s21_2service : kgr::service<s21_2>, kgr::autocall<
+	kgr::method<decltype(&s21_2::call), &s21_2::call>
+> {};
+
+// TODO: Templatize
 TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compatibility]") {
 	SECTION("Only mapped service accepted") {
 		auto base = kangaru::compat::make_container_base();
@@ -321,8 +531,8 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		auto shared1 = kangaru::provide<std::shared_ptr<s1>>(container);
 	}
 	
-	SECTION("All basic services dependent on intrinsic") {
-		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic2{42}});
+	SECTION("All basic services dependent on provided") {
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{provided2{42}});
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -339,8 +549,8 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		CHECK(shared2->i.value == 42);
 	}
 	
-	SECTION("All basic services dependent on intrinsic autowired") {
-		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic3{42}});
+	SECTION("All basic services dependent on provided autowired") {
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{provided3{42}});
 		auto container = kangaru::container{base};
 		
 		[[maybe_unused]]
@@ -439,7 +649,7 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 	}
 	
 	SECTION("Autowire service dep injected mapped") {
-		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic10{10}});
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{provided10{10}});
 		auto container = kangaru::container{base};
 		
 		auto s1 = kangaru::provide<s10_1>(container);
@@ -459,16 +669,16 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		CHECK(s4.s1->i.value == s4.i.value);
 		CHECK(s5.s1->i.value == s5.i.value);
 		
-		SECTION("Intrinsic missing") {
+		SECTION("provided missing") {
 			auto base = kangaru::compat::make_container_base();
 			auto container = kangaru::container{base};
-			static_assert(kangaru::compat::map_exists_for<intrinsic10, kgr::map<>>);
-			static_assert(not kangaru::source_of<decltype(container), intrinsic10>);
+			static_assert(kangaru::compat::map_exists_for<provided10, kgr::map<>>);
+			static_assert(not kangaru::source_of<decltype(container), provided10>);
 		}
 	}
 	
 	SECTION("Autowire service dep injected not mapped") {
-		auto base = kangaru::compat::make_container_base(kangaru::object_source{intrinsic11{11}});
+		auto base = kangaru::compat::make_container_base(kangaru::object_source{provided11{11}});
 		auto container = kangaru::container{base};
 		
 		auto s1 = kangaru::provide<s11_1>(container);
@@ -489,11 +699,11 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		CHECK(s5.s1->i.value == s5.i.value);
 	}
 	
-	SECTION("Intrinsic indirect map prvalue") {
+	SECTION("provided indirect map prvalue") {
 		auto base = kangaru::compat::make_container_base(
 			kangaru::compat::basic_mapped_service_construction<kgr::map<>, kangaru::strict_deducer>{},
 			kangaru::make_strict_spread_injector_function{},
-			kangaru::object_source{intrinsic12{12}}
+			kangaru::object_source{provided12{12}}
 		);
 		auto container = kangaru::container{base};
 		
@@ -506,11 +716,11 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		CHECK(s1.i.value == 12);
 	}
 	
-	SECTION("Intrinsic indirect map ref") {
+	SECTION("provided indirect map ref") {
 		auto base = kangaru::compat::make_container_base(
 			kangaru::compat::basic_mapped_service_construction<kgr::map<>, kangaru::strict_deducer>{},
 			kangaru::make_strict_spread_injector_function{},
-			kangaru::reference_source{intrinsic12{12}}
+			kangaru::reference_source{provided12{12}}
 		);
 		auto container = kangaru::container{base};
 		
@@ -523,8 +733,14 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		CHECK(s2.i.value == 12);
 	}
 	
-	SECTION("Intrinsic indirect map ref") {
-		// auto base = kangaru::compat::make_container_base<kgr::map<>, kangaru::strict_deducer>(kangaru::make_strict_spread_injector_function{}, kangaru::rvalue_source{intrinsic12{12}});
+	SECTION("provided indirect map ref") {
+		// TODO: Enable after container base rework
+		// 
+		// auto base = kangaru::compat::make_container_base(
+		// 	kangaru::compat::basic_mapped_service_construction<kgr::map<>, kangaru::strict_deducer>{},
+		// 	kangaru::make_strict_spread_injector_function{},
+		// 	kangaru::rvalue_source{provided12{12}}
+		// );
 		// auto container = kangaru::container{base};
 		//
 		// static_assert(not kangaru::source_of<decltype(std::move(container)), s12_1>);
@@ -535,4 +751,92 @@ TEST_CASE("Compatibility layer allow to use v4 service in v5 container", "[compa
 		//
 		// CHECK(s3.i.value == 12);
 	}
+	
+	SECTION("Autowire dependent on cached") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<cached13&>(container).value = 13;
+		auto s = kangaru::provide<s13>(container);
+		CHECK(s.c.value == 13);
+	}
+	
+	SECTION("Autowire dependent on not mapped") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<cached14&>(container).value = 14;
+		auto s = kangaru::provide<s14>(container);
+		CHECK(s.u.c.value == 14);
+	}
+	
+	SECTION("Provided dependent on cached") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<cached15&>(container).value = 15;
+		auto s = kangaru::provide<s15>(container);
+		CHECK(s.c.value == 15);
+	}
+	
+	SECTION("Provided dependent on not mapped") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<cached16&>(container).value = 16;
+		auto s = kangaru::provide<s16>(container);
+		CHECK(s.u.c.value == 16);
+	}
+	
+	SECTION("Autocall dependency single") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<s17_1&>(container).val = 12;
+		auto s = kangaru::provide<s17_2>(container);
+		CHECK(s.called == 1);
+		CHECK(s.val == 12);
+	}
+	
+	SECTION("Autocall on single service called") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<s18_1&>(container).val = 12;
+		auto s = kangaru::provide<s18_2&>(container);
+		CHECK(s.called == 1);
+		CHECK(s.val == 12);
+	}
+	
+	SECTION("Autocall dependency nonsingle") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<s19_1&>(container).val = 12;
+		auto s = kangaru::provide<s19_3>(container);
+		CHECK(s.called == 1);
+		CHECK(s.val == 12);
+	}
+	
+	SECTION("Autocall dependency unmapped") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<s20_1&>(container).val = 12;
+		auto s = kangaru::provide<s20_3>(container);
+		CHECK(s.called == 1);
+		CHECK(s.val == 12);
+	}
+
+	SECTION("Autocall dependency cached") {
+		auto base = kangaru::compat::make_container_base();
+		auto container = kangaru::container{base};
+		
+		kangaru::provide<s21_1&>(container).val = 12;
+		auto s = kangaru::provide<s21_2>(container);
+		CHECK(s.called == 1);
+		CHECK(s.val == 12);
+	}
+
+	// TODO: Add test for all overloads of make_container_base
 }

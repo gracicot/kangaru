@@ -59,13 +59,17 @@ KANGARU5_EXPORT namespace kangaru::compat {
 				>
 			)
 		constexpr auto operator()(Source&& source) const -> Type {
-			return kangaru::provide<Type>(KANGARU5_NO_ADL(make_basic_service_injector<Deducer, 16>)(
+			auto service = KANGARU5_NO_ADL(make_basic_service_injector<Deducer, 16>)(
 				KANGARU5_NO_ADL(make_source_with_filter<Type>)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))
 			)(
 				constructor_function<
 					service_adapter<kgr::mapped_service_t<Type, Map>>
 				>{}
-			));
+			);
+			static_assert(callable_template_1t<second_step_from_attribute, decltype(service), decltype(service)&, Source&&>);
+			// TODO: Maybe second step should be lvalue?
+			second_step_from_attribute{}.template operator()<decltype(service)>(service, KANGARU5_FWD(source));
+			return kangaru::provide<Type>(std::move(service));
 		}
 		
 		template<injectable Type, forwarded_source Source>
@@ -87,11 +91,12 @@ KANGARU5_EXPORT namespace kangaru::compat {
 				>
 			)
 		constexpr auto operator()(Source&& source) const -> Type {
-			return kangaru::provide<Type>(
-				constructor<service_adapter<kgr::mapped_service_t<Type, Map>>>(
-					KANGARU5_NO_ADL(make_source_with_filter<Type>)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))
-				)
+			auto service = constructor<service_adapter<kgr::mapped_service_t<Type, Map>>>(
+				KANGARU5_NO_ADL(make_source_with_filter<Type>)(KANGARU5_NO_ADL(fwd_ref)(KANGARU5_FWD(source)))
 			);
+			static_assert(callable_template_1t<second_step_from_attribute, decltype(service), decltype(service)&, Source&&>);
+			second_step_from_attribute{}.template operator()<decltype(service)>(service, KANGARU5_FWD(source));
+			return kangaru::provide<Type>(service);
 		}
 		
 		template<injectable Type, forwarded_source Source>
@@ -127,8 +132,8 @@ namespace kangaru::compat::detail {
 
 KANGARU5_EXPORT namespace kangaru::compat {
 	template<typename Type>
-	struct intrinsic_service {
-		explicit constexpr intrinsic_service(kgr::in_place_t, Type object) requires(injectable<Type>) : object{std::move(object)} {}
+	struct provided_service {
+		explicit constexpr provided_service(kgr::in_place_t, Type object) requires(injectable<Type>) : object{std::move(object)} {}
 		
 		static constexpr auto construct(Type object) -> kgr::inject_result<Type> requires(injectable<Type>) {
 			return kgr::inject(object);
@@ -144,8 +149,8 @@ KANGARU5_EXPORT namespace kangaru::compat {
 	
 	template<typename Type>
 		requires(reference<Type>)
-	struct intrinsic_service<Type> {
-		explicit constexpr intrinsic_service(kgr::in_place_t, std::remove_reference_t<Type>* object) : object{object} {}
+	struct provided_service<Type> {
+		explicit constexpr provided_service(kgr::in_place_t, std::remove_reference_t<Type>* object) : object{object} {}
 		
 		static constexpr auto construct(Type object) -> kgr::inject_result<std::remove_reference_t<Type>*> {
 			return kgr::inject(std::addressof(object));
@@ -159,9 +164,9 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		std::remove_reference_t<Type>* object;
 	};
 	
-	struct intrinsic {
+	struct provided {
 		template<injectable T>
-		using mapped_service = intrinsic_service<T>;
+		using mapped_service = provided_service<T>;
 	};
 }
 
@@ -304,6 +309,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		Lambdas&&... lambdas
 	) {
 		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			service_construction,
 			std::move(assume_cache),
 			make_spread_injector_function{},
 			KANGARU5_FWD(source),
@@ -324,6 +330,7 @@ KANGARU5_EXPORT namespace kangaru::compat {
 		Lambdas&&... lambdas
 	) {
 		return KANGARU5_NO_ADL(make_container_base<Mapping>)(
+			service_construction,
 			std::move(assume_cache),
 			make_spread_injector_function{},
 			none_source{},

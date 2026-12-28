@@ -6,7 +6,9 @@
 #include <exception>
 #endif
 
-namespace kangaru {
+#include "define.hpp"
+
+KANGARU5_EXPORT namespace kangaru {
 	struct exception : std::exception {
 		inline virtual ~exception() = 0;
 	};
@@ -19,5 +21,7 @@ namespace kangaru {
 		}
 	};
 }
+
+#include "undef.hpp"
 
 #endif // undef KANGARU5_DETAIL_EXCEPTIONS_HPP

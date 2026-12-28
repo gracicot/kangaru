@@ -30,7 +30,7 @@ namespace kangaru::detail::two_step_init_private {
 		T&& object;
 		
 		template<typename... Args> requires(std::invocable<decltype(fn), T&&, Args&&...>)
-		auto operator()(Args&&... args) const -> detail::call_result_t<decltype(fn), T&&, Args&&...> {
+		auto operator()(Args&&... args) const -> call_result_t<decltype(fn), T&&, Args&&...> {
 			return fn(KANGARU5_FWD(object), KANGARU5_FWD(args)...);
 		}
 	};
@@ -55,7 +55,7 @@ namespace kangaru::detail::two_step_init_private {
 	template<typename MakeInjector, typename Source, typename T, auto... memfn>
 	inline constexpr auto all_callable_clang_22_workaround =
 		(... and callable<
-			detail::call_result_t<MakeInjector, fwd_ref_result_t<Source&&>>,
+			call_result_t<MakeInjector, fwd_ref_result_t<Source&&>>,
 			detail::two_step_init_private::bound_memfn<memfn, T&>
 		>);
 }
@@ -142,7 +142,7 @@ KANGARU5_EXPORT namespace kangaru {
 			requires(
 				    not std::is_const_v<std::remove_reference_t<T>>
 				and callable<TransformFunction const&, Source&&>
-				and callable_template_1t<SecondStep const&, std::remove_cvref_t<T>, T&, detail::call_result_t<TransformFunction const&, Source&&>>
+				and callable_template_1t<SecondStep const&, std::remove_cvref_t<T>, T&, call_result_t<TransformFunction const&, Source&&>>
 			)
 		constexpr auto operator()(T& object, Source&& source) const -> void {
 			void(std::as_const(second_step).template operator()<std::remove_cvref_t<T>>(object, function(KANGARU5_FWD(source))));
@@ -158,7 +158,7 @@ KANGARU5_EXPORT namespace kangaru {
 		template<injectable T, forwarded_source Source>
 			requires(
 				callable<
-					detail::call_result_t<MakeInjector, fwd_ref_result_t<Source&&>>,
+					call_result_t<MakeInjector, fwd_ref_result_t<Source&&>>,
 					detail::two_step_init_private::bound_fn<fn, T&>
 				>
 			)

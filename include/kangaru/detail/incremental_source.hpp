@@ -30,7 +30,7 @@ namespace kangaru::detail::incremental_source_private {
 		    source<Context>
 		and function_object<Function>
 		and callable<Function&&, Context>
-		and source<detail::call_result_t<Function&&, Context>>;
+		and source<call_result_t<Function&&, Context>>;
 	
 	template<source Constructed, function_object... Modules>
 	inline constexpr auto incremental_source_complete_v = false;
@@ -38,7 +38,7 @@ namespace kangaru::detail::incremental_source_private {
 	template<source... Constructed, function_object Head, function_object... Tail>
 		requires(callable_incremental_source_initializer<Head, composed_source<Constructed...>>)
 	inline constexpr auto incremental_source_complete_v<composed_source<Constructed...>, Head, Tail...> =
-		incremental_source_complete_v<composed_source<Constructed..., source_reference_wrapper<detail::call_result_t<Head, composed_source<Constructed...>>>>, Tail...>;
+		incremental_source_complete_v<composed_source<Constructed..., source_reference_wrapper<call_result_t<Head, composed_source<Constructed...>>>>, Tail...>;
 	
 	template<source... Constructed>
 	inline constexpr auto incremental_source_complete_v<composed_source<Constructed...>> = true;
@@ -58,7 +58,7 @@ KANGARU5_EXPORT namespace kangaru {
 		requires detail::incremental_source_private::incremental_source_complete_v<composed_source<Constructed...>, MakeSource, Next...>
 	struct incremental_source<composed_source<Constructed...>, MakeSource, Next...> : detail::incremental_source_private::non_trivial_copy_move_base {
 	private:
-		using source_t = detail::call_result_t<MakeSource, composed_source<Constructed...>>;
+		using source_t = call_result_t<MakeSource, composed_source<Constructed...>>;
 		using constructed_t = composed_source<Constructed..., source_reference_wrapper<source_t>>;
 		using next_t = incremental_source<constructed_t, Next...>;
 		
@@ -97,7 +97,7 @@ KANGARU5_EXPORT namespace kangaru {
 		requires detail::incremental_source_private::incremental_source_complete_v<composed_source<>, MakeSource, Next...>
 	struct incremental_source<MakeSource, Next...> : detail::incremental_source_private::non_trivial_copy_move_base {
 	private:
-		using source_t = detail::call_result_t<MakeSource, composed_source<>>;
+		using source_t = call_result_t<MakeSource, composed_source<>>;
 		using constructed_t = tied_source<source_t>;
 		using next_t = incremental_source<constructed_t, Next...>;
 		
@@ -130,7 +130,7 @@ KANGARU5_EXPORT namespace kangaru {
 		requires detail::incremental_source_private::incremental_source_complete_v<composed_source<Constructed...>, MakeSource>
 	struct incremental_source<composed_source<Constructed...>, MakeSource> {
 	private:
-		using source_t = detail::call_result_t<MakeSource, composed_source<Constructed...>>;
+		using source_t = call_result_t<MakeSource, composed_source<Constructed...>>;
 		
 		constexpr incremental_source(composed_source<Constructed...> accumulated, MakeSource make_head) :
 			source{std::move(make_head)(accumulated)} {}
@@ -152,7 +152,7 @@ KANGARU5_EXPORT namespace kangaru {
 		requires detail::incremental_source_private::incremental_source_complete_v<composed_source<>, Head>
 	struct incremental_source<Head> {
 	private:
-		using source_t = detail::call_result_t<Head, composed_source<>>;
+		using source_t = call_result_t<Head, composed_source<>>;
 		
 	public:
 		explicit constexpr incremental_source(Head make_head) :

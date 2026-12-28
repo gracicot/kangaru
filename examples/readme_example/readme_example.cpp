@@ -1,4 +1,5 @@
-#include <kangaru-prev/kangaru.hpp>
+#include <kangaru/kangaru.hpp>
+#include <kangaru/compat.hpp>
 #include <iostream>
 
 /**

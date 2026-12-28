@@ -52,8 +52,7 @@ TEST_CASE("Container base source", "[container]") {
 	
 	SECTION("Assume cached with specific not found source") {
 		auto base = kangaru::make_container_base(
-			kangaru::allow_assume_cached,
-			kangaru::throw_if_not_found{}
+			kangaru::allow_assume_cached_using_t{kangaru::throw_if_not_found{}}
 		);
 		
 		CHECK_THROWS_AS(kangaru::provide<kangaru::shared_pointer_source<dynamic_provided_abstract>>(base.source), kangaru::not_found_exception);
@@ -65,8 +64,7 @@ TEST_CASE("Container base source", "[container]") {
 	
 	SECTION("Assume cached with lambdas") {
 		auto base = kangaru::make_container_base(
-			kangaru::allow_assume_cached,
-			kangaru::throw_if_not_found{},
+			kangaru::allow_assume_cached_using_t{kangaru::throw_if_not_found{}},
 			[](std::shared_ptr<dynamic_provided_abstract> ptr) {
 				return kangaru::object_source<mapped_value_dependent_on<std::shared_ptr<dynamic_provided_abstract>>>{ptr};
 			}
@@ -97,6 +95,16 @@ TEST_CASE("Container base source", "[container]") {
 				)
 			).value->value == 32
 		);
+	}
+	
+	SECTION("Source and one lambda") {
+		auto base = kangaru::make_container_base(
+			kangaru::object_source{42},
+			kangaru::constructor_function<mapped_value_dependent_on<int>>{}
+		);
+		
+		auto value = kangaru::provide<mapped_value_dependent_on<int>>(self_contained_base(base));
+		CHECK(value.value == 42);
 	}
 	
 	SECTION("Assume cached with lambdas and a source") {
@@ -154,9 +162,8 @@ TEST_CASE("Container base source", "[container]") {
 		);
 		
 		auto base4 = kangaru::make_container_base(
-			kangaru::make_strict_spread_injector_function{},
 			kangaru::allow_assume_cached,
-			kangaru::throw_if_not_found{},
+			kangaru::make_strict_spread_injector_function{},
 			kangaru::none_source{},
 			[](std::shared_ptr<dynamic_provided_abstract>) {
 				return 1;
@@ -167,9 +174,8 @@ TEST_CASE("Container base source", "[container]") {
 		);
 		
 		auto base5 = kangaru::make_container_base(
-			kangaru::make_strict_spread_injector_function{},
 			kangaru::allow_assume_cached,
-			kangaru::throw_if_not_found{},
+			kangaru::make_strict_spread_injector_function{},
 			kangaru::none_source{},
 			[](std::shared_ptr<dynamic_provided_abstract> const&) {
 				return 1;
@@ -189,8 +195,7 @@ TEST_CASE("Container base source", "[container]") {
 	
 	SECTION("Default assume abort") {
 		auto base = kangaru::make_container_base(
-			kangaru::allow_assume_cached,
-			kangaru::abort_if_not_found{}
+			kangaru::allow_assume_cached_using(kangaru::abort_if_not_found{})
 		);
 		
 		static_assert(not kangaru::source_of<decltype(base.source), std::shared_ptr<dynamic_provided_abstract>>);
@@ -200,8 +205,7 @@ TEST_CASE("Container base source", "[container]") {
 	
 	SECTION("Default assume terminate") {
 		auto base = kangaru::make_container_base(
-			kangaru::allow_assume_cached,
-			kangaru::terminate_if_not_found{}
+			kangaru::allow_assume_cached_using(kangaru::terminate_if_not_found{})
 		);
 		
 		static_assert(not kangaru::source_of<decltype(base.source), std::shared_ptr<dynamic_provided_abstract>>);

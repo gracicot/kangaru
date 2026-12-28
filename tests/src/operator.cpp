@@ -1,6 +1,9 @@
 #include <catch2/catch_test_macros.hpp>
-#include <kangaru-prev/kangaru.hpp>
+#include <kangaru/kangaru.hpp>
+#include <kangaru/compat.hpp>
 #include <string>
+
+#include "v4_test_helper.hpp"
 
 namespace invoker_constructible_from_container {
 
@@ -144,12 +147,10 @@ TEST_CASE("Lazy service defer service call", "[operator]") {
 	CHECK(!service1_constructed);
 	CHECK(sizeof(decltype(lazy1)) == sizeof(kgr::container*) + sizeof(void*));
 	CHECK(sizeof(kgr::optional<kgr::service_type<Definition1>>) == sizeof(void*));
-	CHECK(kgr::detail::is_trivially_copy_constructible<decltype(lazy1)>::value);
-	CHECK(kgr::detail::is_trivially_copy_assignable<decltype(lazy1)>::value);
-#if !defined(__GNUC__) || __GNUC__ >= 5 // GCC 4 has no support for move triviality
-	CHECK(kgr::detail::is_trivially_move_constructible<decltype(lazy1)>::value);
-	CHECK(kgr::detail::is_trivially_move_assignable<decltype(lazy1)>::value);
-#endif
+	CHECK(std::is_trivially_copy_constructible<decltype(lazy1)>::value);
+	CHECK(std::is_trivially_copy_assignable<decltype(lazy1)>::value);
+	CHECK(std::is_trivially_move_constructible<decltype(lazy1)>::value);
+	CHECK(std::is_trivially_move_assignable<decltype(lazy1)>::value);
 	
 	auto& service1 = *lazy1;
 	

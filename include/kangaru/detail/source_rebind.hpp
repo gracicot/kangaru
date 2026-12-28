@@ -76,7 +76,7 @@ namespace kangaru {
 	
 	namespace detail::source_rebind_private {
 		struct rebind_function {
-			template<forwarded_source Wrapper, forwarded_function_object ReplaceLeaf>
+			template<forwarded_source Wrapper, forwarded_function ReplaceLeaf>
 				requires(rebindable_wrapping_source<Wrapper> and not forwarded_reference_wrapper<Wrapper>)
 			constexpr auto operator()(Wrapper&& source, ReplaceLeaf&& replace_leaf) const {
 				static_assert(
@@ -117,17 +117,17 @@ namespace kangaru {
 				}
 			}
 			
-			template<forwarded_reference_wrapper Wrapper, forwarded_function_object ReplaceLeaf>
+			template<forwarded_reference_wrapper Wrapper, forwarded_function ReplaceLeaf>
 			constexpr auto operator()(Wrapper&& wrapper, ReplaceLeaf&& replace_leaf) const {
 				return operator()(KANGARU5_FWD(wrapper).unwrap(), KANGARU5_FWD(replace_leaf));
 			}
 			
-			template<forwarded_source Leaf, forwarded_function_object ReplaceLeaf> requires(
+			template<forwarded_source Leaf, forwarded_function ReplaceLeaf> requires(
 				    not forwarded_reference_wrapper<Leaf>
 				and not rebindable_wrapping_source<std::remove_reference_t<Leaf>>
 				and not forwarded_wrapping_source<Leaf>
 			)
-			constexpr auto operator()(Leaf&& leaf, ReplaceLeaf&& replace_leaf) const -> detail::call_result_t<ReplaceLeaf&, Leaf&&> {
+			constexpr auto operator()(Leaf&& leaf, ReplaceLeaf&& replace_leaf) const -> call_result_t<ReplaceLeaf&, Leaf&&> {
 				// We do not forward replace_leaf here, since it may be called multiple times
 				return replace_leaf(KANGARU5_FWD(leaf));
 			}

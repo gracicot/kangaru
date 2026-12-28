@@ -265,10 +265,10 @@ namespace kangaru {
 			requires(
 				    cache_map_stores<unwrapped_cache, any_source_of_ref<T>>
 				and source_of<polymorphic_container&, T>
-				and source_of<detail::call_result_t<F>, T>
+				and source_of<call_result_t<F>, T>
 			)
 		constexpr auto replace(in_place_construct<F> in_place) -> T {
-			using source = detail::call_result_t<F>;
+			using source = call_result_t<F>;
 			using contained_type = with_polymorphic_cast<with_cast_from<source, T>, T>;
 			constexpr auto id = KANGARU5_NO_ADL(type_id_for<any_source_of_ref<T>>)();
 			

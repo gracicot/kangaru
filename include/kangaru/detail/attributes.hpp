@@ -11,7 +11,7 @@
 
 #include "define.hpp"
 
-namespace kangaru {
+KANGARU5_EXPORT namespace kangaru {
 	template<typename... Overrides>
 	struct override_type_list {};
 }

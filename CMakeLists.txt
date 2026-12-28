@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.31)
+cmake_minimum_required(VERSION 4.5.0)
 
 project(kangaru VERSION 5.0.0 LANGUAGES CXX)
 
@@ -18,7 +18,7 @@ mark_as_advanced(KANGARU_HAS_CPP_MODULES)
 
 # Check compiler and version
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-	if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19)
+	if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 20)
 		set(KANGARU_HAS_CPP_MODULES ON)
 	endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
@@ -47,7 +47,27 @@ PUBLIC FILE_SET HEADERS
 		include
 	FILES
 		include/kangaru/kangaru.hpp
-		include/kangaru/short.hpp
+		include/kangaru/compat.hpp
+		include/kangaru/detail/compat/autocall.hpp
+		include/kangaru/detail/compat/autowire.hpp
+		include/kangaru/detail/compat/autowire_services.hpp
+		include/kangaru/detail/compat/concepts.hpp
+		include/kangaru/detail/compat/construct_function.hpp
+		include/kangaru/detail/compat/container.hpp
+		include/kangaru/detail/compat/container_base.hpp
+		include/kangaru/detail/compat/exceptions.hpp
+		include/kangaru/detail/compat/injection.hpp
+		include/kangaru/detail/compat/injector.hpp
+		include/kangaru/detail/compat/operators.hpp
+		include/kangaru/detail/compat/optional.hpp
+		include/kangaru/detail/compat/polymorphic.hpp
+		include/kangaru/detail/compat/predicate.hpp
+		include/kangaru/detail/compat/service_adapter.hpp
+		include/kangaru/detail/compat/service_map.hpp
+		include/kangaru/detail/compat/services.hpp
+		include/kangaru/detail/compat/single.hpp
+		include/kangaru/detail/compat/type_id.hpp
+		include/kangaru/detail/compat/utility.hpp
 		include/kangaru/detail/tl/optional.hpp
 		include/kangaru/detail/allocator.hpp
 		include/kangaru/detail/attributes.hpp
@@ -78,7 +98,6 @@ PUBLIC FILE_SET HEADERS
 		include/kangaru/detail/source_types.hpp
 		include/kangaru/detail/source_wrappers.hpp
 		include/kangaru/detail/type_id.hpp
-		include/kangaru/detail/type_traits.hpp
 		include/kangaru/detail/undef.hpp
 		include/kangaru/detail/utility.hpp
 )
@@ -88,6 +107,7 @@ if(KANGARU_HAS_CPP_MODULES)
 		PUBLIC FILE_SET CXX_MODULES
 			FILES
 				src/kangaru.cpp
+				src/kangaru.compat.cpp
 	)
 	target_compile_features(kangaru PUBLIC cxx_std_20)
 	target_compile_options(kangaru PUBLIC $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)

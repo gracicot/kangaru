@@ -174,14 +174,14 @@ KANGARU5_EXPORT namespace kangaru {
 		std::tuple<Ts...> objects;
 	};
 	
-	template<callable F> requires(unqualified_object<F> and function_object<F> and injectable<detail::call_result_t<F>>)
+	template<callable F> requires(unqualified_object<F> and function_object<F> and injectable<call_result_t<F>>)
 	struct function_source {
 		constexpr function_source() requires(std::default_initializable<F>) : function{} {}
 		
 		explicit constexpr function_source(F function) : function{std::move(function)} {}
 		
 		template<forwarded<function_source> Self>
-		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> detail::call_result_t<detail::forward_like_t<Self, F>> {
+		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> call_result_t<detail::forward_like_t<Self, F>> {
 			return KANGARU5_FWD(source).function();
 		}
 		

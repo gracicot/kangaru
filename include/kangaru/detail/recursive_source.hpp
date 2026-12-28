@@ -7,11 +7,12 @@
 #include "constructor.hpp"
 #include "injector.hpp"
 #include "attributes.hpp"
+#include "in_place.hpp"
 #include "source.hpp"
 #include "source_wrappers.hpp"
 #include "source_reference_wrapper.hpp"
 #include "source_rebind.hpp"
-#include "type_traits.hpp"
+#include "utility.hpp"
 
 #ifndef KANGARU5_MODULES
 #include <type_traits>
@@ -42,13 +43,13 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<make_injector MakeInjector>
 	struct basic_non_empty_construction {
-		constexpr basic_non_empty_construction() requires std::default_initializable<MakeInjector> = default;
+		constexpr basic_non_empty_construction() requires(std::default_initializable<MakeInjector>) = default;
 		
 		explicit constexpr basic_non_empty_construction(MakeInjector make_injector) noexcept :
 			make_injector{std::move(make_injector)} {}
 		
 		template<unqualified_object T, forwarded_source Source>
-			requires callable<detail::call_result_t<MakeInjector const&, Source&&>, non_default_constructor_function<T>>
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, non_default_constructor_function<T>>)
 		constexpr auto operator()(Source&& source) const -> T {
 			return make_injector(KANGARU5_FWD(source))(non_default_constructor_function<T>{});
 		}
@@ -59,7 +60,7 @@ KANGARU5_EXPORT namespace kangaru {
 	};
 	
 	template<construction Construction, construction Alternative>
-	struct construct_with_alternative {
+	struct construction_with_alternative {
 		template<unqualified_object T, forwarded_source Source>
 			requires(callable_template_1t_returns<T, Construction const&, T, Source&&>)
 		constexpr auto operator()(Source&& source) const -> T {
@@ -148,13 +149,13 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<make_injector MakeInjector>
 	struct basic_unsafe_exhaustive_construction {
-		constexpr basic_unsafe_exhaustive_construction() requires std::default_initializable<MakeInjector> = default;
+		constexpr basic_unsafe_exhaustive_construction() requires(std::default_initializable<MakeInjector>) = default;
 		
 		explicit constexpr basic_unsafe_exhaustive_construction(MakeInjector make_injector) noexcept :
 			make_injector{std::move(make_injector)} {}
 		
 		template<unqualified_object T, forwarded_source Source>
-			requires callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_function<T>>
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, constructor_function<T>>)
 		constexpr auto operator()(Source&& source) const -> T {
 			return make_injector(KANGARU5_FWD(source))(constructor_function<T>{});
 		}
@@ -182,13 +183,38 @@ KANGARU5_EXPORT namespace kangaru {
 		
 		template<injectable T, forwarded_source Source>
 			requires(
-				    callable_template_1t_returns<T, Construction, T, Source&&>
+				    std::same_as<SecondStep, noop_second_step>
+				and callable_template_1t_returns<T, Construction, T, Source&&>
 				and callable_template_1t<SecondStep, T, T&, Source&&>
+			)
+		constexpr auto operator()(Source&& source) const -> T {
+			return construction.template operator()<T>(KANGARU5_FWD(source));
+		}
+		
+		template<injectable T, forwarded_source Source>
+			requires(
+				    not std::same_as<SecondStep, noop_second_step>
+				and callable_template_1t_returns<T, Construction, T, Source&&>
+				and callable_template_1t<SecondStep, T, T&, Source&&>
+				and object<T>
 			)
 		constexpr auto operator()(Source&& source) const -> T {
 			decltype(auto) result = construction.template operator()<T>(KANGARU5_FWD(source));
 			void(second_step.template operator()<T>(result, KANGARU5_FWD(source)));
 			return result;
+		}
+		
+		template<injectable T, forwarded_source Source>
+			requires(
+				    not std::same_as<SecondStep, noop_second_step>
+				and callable_template_1t_returns<T, Construction, T, Source&&>
+				and callable_template_1t<SecondStep, T, T&, Source&&>
+				and reference<T>
+			)
+		constexpr auto operator()(Source&& source) const -> T {
+			auto result = construction.template operator()<T>(KANGARU5_FWD(source));
+			void(second_step.template operator()<T>(result, KANGARU5_FWD(source)));
+			return KANGARU5_FWD(result);
 		}
 		
 	private:
@@ -218,24 +244,50 @@ KANGARU5_EXPORT namespace kangaru {
 			second_step{std::move(second_step)} {}
 		
 		template<injectable T, forwarded_source Source>
+			requires(std::same_as<SecondStep, noop_second_step>)
+		constexpr auto operator()(Source&& source) const -> T {
+			return construction.template operator()<T>(KANGARU5_FWD(source));
+		}
+		
+		template<injectable T, forwarded_source Source>
 			requires(
-				    callable_template_1t_returns<T, Construction, T, Source&&>
-				and (
-					   (SecondStepIf{}.template operator()<T>() and callable_template_1t<SecondStep, T, T&, Source&&>)
-					or not SecondStepIf{}.template operator()<T>()
-				)
+				    not std::same_as<SecondStep, noop_second_step>
+				and callable_template_1t_returns<T, Construction, T, Source&&>
+				and SecondStepIf{}.template operator()<T>()
+				and callable_template_1t<SecondStep, T, T&, Source&&>
+				and unqualified_object<T>
 			)
 		constexpr auto operator()(Source&& source) const -> T {
-			if constexpr (SecondStepIf{}.template operator()<T>()) {
-				static_assert(callable_template_1t<SecondStep, T, T&, Source&&>);
-				// NOTE: This function requires the move constructor of T to be declared but not defined.
-				//       Is there a way around that and guarantee RVO?
-				decltype(auto) result = construction.template operator()<T>(KANGARU5_FWD(source));
-				void(second_step.template operator()<T>(result, KANGARU5_FWD(source)));
-				return result;
-			} else {
-				return construction.template operator()<T>(KANGARU5_FWD(source));
-			}
+			static_assert(callable_template_1t<SecondStep, T, T&, Source&&>);
+			// NOTE: This function requires the move constructor of T to be declared but not defined.
+			//       Is there a way around that and guarantee RVO?
+			auto result = construction.template operator()<T>(KANGARU5_FWD(source));
+			void(second_step.template operator()<T>(result, KANGARU5_FWD(source)));
+			return result;
+		}
+		
+		template<injectable T, forwarded_source Source>
+			requires(
+				    not std::same_as<SecondStep, noop_second_step>
+				and callable_template_1t_returns<T, Construction, T, Source&&>
+				and SecondStepIf{}.template operator()<T>()
+				and callable_template_1t<SecondStep, T, T&, Source&&>
+				and reference<T>
+			)
+		constexpr auto operator()(Source&& source) const -> T {
+			static_assert(callable_template_1t<SecondStep, T, T&, Source&&>);
+			decltype(auto) result = construction.template operator()<T>(KANGARU5_FWD(source));
+			void(second_step.template operator()<T>(result, KANGARU5_FWD(source)));
+			return KANGARU5_FWD(result);
+		}
+		
+		template<injectable T, forwarded_source Source>
+			requires(
+				    callable_template_1t_returns<T, Construction, T, Source&&>
+				and not SecondStepIf{}.template operator()<T>()
+			)
+		constexpr auto operator()(Source&& source) const -> T {
+			return construction.template operator()<T>(KANGARU5_FWD(source));
 		}
 		
 	private:
@@ -315,13 +367,13 @@ KANGARU5_EXPORT namespace kangaru {
 		>;
 		
 	public:
-		constexpr basic_exhaustive_construction() requires std::default_initializable<MakeInjector> = default;
+		constexpr basic_exhaustive_construction() requires(std::default_initializable<MakeInjector>) = default;
 		
 		explicit constexpr basic_exhaustive_construction(MakeInjector make_injector) noexcept :
 			make_injector{std::move(make_injector)} {}
 		
 		template<unqualified_object T, forwarded_source Source>
-			requires(callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_type<T>>)
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, constructor_type<T>>)
 		constexpr auto operator()(Source&& source) const -> T {
 			return make_injector(KANGARU5_FWD(source))(constructor_type<T>{});
 		}
@@ -330,7 +382,7 @@ KANGARU5_EXPORT namespace kangaru {
 		KANGARU5_NO_UNIQUE_ADDRESS
 		MakeInjector make_injector;
 	};
-
+	
 	struct no_construction {};
 	
 	using exhaustive_construction = basic_exhaustive_construction<make_spread_injector_function>;
@@ -338,13 +390,13 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<injectable Type, make_injector MakeInjector>
 	struct basic_placeholder_except_construction {
-		KANGARU5_CONSTEVAL_PLACEHOLDER basic_placeholder_except_construction() requires std::default_initializable<MakeInjector> = default;
+		KANGARU5_CONSTEVAL_PLACEHOLDER basic_placeholder_except_construction() requires(std::default_initializable<MakeInjector>) = default;
 		
 		explicit KANGARU5_CONSTEVAL_PLACEHOLDER basic_placeholder_except_construction(MakeInjector make_injector) noexcept :
 			make_injector{std::move(make_injector)} {}
 		
 		template<injectable T, forwarded_source Source>
-			requires(different_from<T, Type> and callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
+			requires(different_from<T, Type> and callable<call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
 		auto operator()(Source&& source) const -> T;
 		
 	private:
@@ -360,13 +412,13 @@ KANGARU5_EXPORT namespace kangaru {
 	
 	template<make_injector MakeInjector>
 	struct basic_placeholder_construction {
-		KANGARU5_CONSTEVAL_PLACEHOLDER basic_placeholder_construction() requires std::default_initializable<MakeInjector> = default;
+		KANGARU5_CONSTEVAL_PLACEHOLDER basic_placeholder_construction() requires(std::default_initializable<MakeInjector>) = default;
 		
 		explicit KANGARU5_CONSTEVAL_PLACEHOLDER basic_placeholder_construction(MakeInjector make_injector) noexcept :
 			make_injector{std::move(make_injector)} {}
 		
 		template<injectable T, forwarded_source Source>
-			requires callable<detail::call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>
+			requires(callable<call_result_t<MakeInjector const&, Source&&>, constructor_function<std::decay_t<T>>>)
 		auto operator()(Source&& source) const -> T;
 		
 	private:
@@ -429,7 +481,7 @@ KANGARU5_EXPORT namespace kangaru {
 		requires(not deducer<std::remove_cvref_t<Source>>)
 	with_function_call(Source&&, Functions const&...) -> with_function_call<deduced_source_type<Source>, Functions...>;
 	
-	template<forwarded_source Source, forwarded_function_object... Functions>
+	template<forwarded_source Source, forwarded_function... Functions>
 	inline constexpr auto make_source_with_function_call(Source&& source, Functions&&... functions) {
 		return with_function_call<deduced_source_type<Source>, std::decay_t<Functions>...>{KANGARU5_FWD(source), KANGARU5_FWD(functions)...};
 	}
@@ -438,7 +490,7 @@ KANGARU5_EXPORT namespace kangaru {
 	struct with_construction_original_passthrough {
 		template<allows_construction_of<Source> S>
 		explicit constexpr with_construction_original_passthrough(S&& source) noexcept
-				requires std::default_initializable<Construction> :
+				requires(std::default_initializable<Construction>) :
 			source(KANGARU5_FWD(source)),
 			passthrough{},
 			construction{} {}
@@ -502,7 +554,7 @@ KANGARU5_EXPORT namespace kangaru {
 	struct with_construction {
 		template<allows_construction_of<Source> S>
 		explicit constexpr with_construction(S&& source) noexcept
-			requires std::default_initializable<Construction> :
+			requires(std::default_initializable<Construction>) :
 			source(KANGARU5_FWD(source)) {}
 		
 		template<allows_construction_of<Source> S>
@@ -650,7 +702,7 @@ KANGARU5_EXPORT namespace kangaru {
 		
 		template<injectable T, forwarded<with_recursion> Self>
 		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T requires(
-			   wrapping_source_of<Self, T>
+			   (wrapping_source_of<Self, T> and rebindable_source<fwd_ref_result_t<forwarded_wrapped_source_t<Self>&&>>)
 			or source_of<
 				wrapped_source_rebind_result_t<
 					Self&&,

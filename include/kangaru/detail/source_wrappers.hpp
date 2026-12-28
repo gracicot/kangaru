@@ -18,7 +18,7 @@
 
 #include "define.hpp"
 
-namespace kangaru {
+KANGARU5_EXPORT namespace kangaru {
 	template<source Source, source Alternative>
 	struct with_alternative {
 		Source source;
@@ -188,7 +188,7 @@ namespace kangaru {
 		}
 		
 		template<kangaru::source S, injectable F>
-		friend auto attribute(overrides_in_cache<with_cast_from<S, F>>) -> overrides_in_cache<S>;
+		friend auto attribute(overrides_in_cache<with_cast_from<S, F>>) -> overrides_in_cache_t<S>;
 		
 		template<kangaru::source S, injectable F>
 		friend auto attribute(second_step_init<with_cast_from<S, F>>) -> call_second_step_from_attribute_on_wrapped_source;
@@ -206,7 +206,9 @@ namespace kangaru {
 		template<wrapping_source T, forwarded<with_source_wrapping> Self>
 			requires(
 				    wrapping_source_of<Self, wrapped_source_t<T>>
-				and std::constructible_from<T, wrapped_source_t<T>>
+				and requires(std::add_pointer_t<auto() -> wrapped_source_t<T>> wrapped_prvalue) {
+					T(wrapped_prvalue());
+				}
 			)
 		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
 			return T(kangaru::provide<wrapped_source_t<T>>(KANGARU5_FWD(source).source));
@@ -252,7 +254,7 @@ namespace kangaru {
 		constexpr with_transformed_source(S&& source, Transform transform) : source(KANGARU5_FWD(source)), transform(std::move(transform)) {}
 		
 		template<injectable T, forwarded<with_transformed_source> Self>
-			requires(source_of<detail::call_result_t<Transform const&, forwarded_wrapped_source_t<Self>>, T>)
+			requires(source_of<call_result_t<Transform const&, forwarded_wrapped_source_t<Self>>, T>)
 		constexpr KANGARU5_PROVIDE_FUNCTION_FRIEND auto provide(KANGARU5_PROVIDE_FUNCTION_THIS Self&& source) -> T {
 			return kangaru::provide<T>(std::as_const(source.transform)(KANGARU5_FWD(source).source));
 		}
@@ -277,7 +279,7 @@ namespace kangaru {
 	template<typename T, typename Transform> requires(not deducer<std::remove_cvref_t<T>>)
 	with_transformed_source(T&&, Transform const&) -> with_transformed_source<deduced_source_type<T>, Transform>;
 	
-	template<forwarded_source Source, forwarded_function_object Transform>
+	template<forwarded_source Source, forwarded_function Transform>
 	inline constexpr auto make_source_with_transformed_source(Source&& source, Transform&& transform) {
 		return with_transformed_source<deduced_source_type<Source>, std::decay_t<Transform>>{KANGARU5_FWD(source), KANGARU5_FWD(transform)};
 	}

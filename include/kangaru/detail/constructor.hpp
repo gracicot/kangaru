@@ -5,6 +5,7 @@
 #include "concepts.hpp"
 #include "utility.hpp"
 #include "deducer.hpp"
+#include "in_place.hpp"
 
 #ifndef KANGARU5_MODULES
 #include <concepts>
@@ -25,7 +26,7 @@ KANGARU5_EXPORT namespace kangaru {
 		template<deducer Deducer1, typename... Args>
 			requires std::constructible_from<
 				Type,
-				exclude_special_constructors_deducer<Type, Deducer1>,
+				exclude_special_constructors_deducer<Deducer1, Type>,
 				Args...
 			>
 		constexpr auto operator()(Deducer1 deduce1, Args&&... args) const -> Type {

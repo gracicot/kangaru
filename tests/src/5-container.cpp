@@ -678,7 +678,6 @@ TEMPLATE_TEST_CASE("Container uses the base source", "[container]",
 	SECTION("container base source with dynamic supplied instances and factory functions") {
 		auto base = kangaru::make_container_base(
 			kangaru::allow_assume_cached,
-			kangaru::throw_if_not_found{},
 			kangaru::constructor_function<kangaru::reference_source<agg_unmapped_dependent_on<std::shared_ptr<dynamic_provided_abstract>>>>{},
 			[]() -> kangaru::object_source<std::shared_ptr<dynamic_provided_abstract>> {
 				return kangaru::object_source<std::shared_ptr<dynamic_provided_abstract>>{std::make_shared<dynamic_provided_concrete>(3)};
